@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D&amp;D Accessible Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby tool, confident and tidy
+   IDEA a printed 5e character sheet: boxed stats, ruled sections, a crimson cover band
+   PICTURE the live sheet card: name, class line, AC/HP/speed and the six ability boxes
+   COLOUR crimson band #8c1c26, paper white ground, ink near-black, emerald for proficiency
+   TYPE Cinzel for headings, Source Sans 3 for everything else
+   LAYOUT laptop: form column left, sticky sheet card right; phone: title, card, form */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#17120f);--ink:light-dark(#1b1614,#f1ebe6);--soft:light-dark(#5e5450,#bdb2ab);--panel:light-dark(#fff,#221a17);--line:light-dark(#ddd3cc,#3d322d);--red:light-dark(#8c1c26,#c8434f);--band:#8c1c26;--grn:light-dark(#0f6b4f,#4cc49a);--focus:light-dark(#0b57d0,#8ab4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:24px;color:var(--red);margin-bottom:12px}
+h3{font-size:18px;margin:16px 0 6px}
+header{background:var(--band);color:#fff;padding:28px max(5vw,16px) 24px}
+header p{margin:6px 0 0;max-width:62ch;color:#f6dfe1}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,380px);align-items:start}
+.wrap>aside{grid-column:2;grid-row:1;position:sticky;top:16px}
+.wrap>form{grid-column:1;grid-row:1}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:20px}
+.grid{display:grid;gap:14px 18px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}
+label{display:block;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+textarea{min-height:88px;resize:vertical}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--grn);margin:0;flex:none}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--red);background:var(--panel);color:var(--red);cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--red) 10%,var(--panel))}
+button.main{background:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hint{color:var(--soft);font-size:15px;margin:4px 0 0}
+.warn{color:var(--red);font-weight:600}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.ab:first-of-type{border-top:0}
+.ab .big{grid-row:1/span 4;grid-column:2;align-self:center;text-align:center;min-width:4.2em;border:2px solid var(--ink);border-radius:10px;padding:6px 4px}
+.big b{display:block;font-size:28px;line-height:1}
+.big span{font-size:14px;color:var(--soft)}
+.sk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 0;border-top:1px solid var(--line)}
+.sk label{margin:0;font-weight:400;display:flex;gap:8px;align-items:center;min-height:44px}
+.sk .nm{flex:1 1 12em;font-weight:600}
+.sk .val{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:2.5em;text-align:right;font-weight:700}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:700;padding:0;margin-bottom:6px}
+.card{background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:18px}
+.card .who{font-family:Cinzel,Georgia,serif;font-size:26px;line-height:1.1;font-weight:700}
+.card .line{color:var(--soft);margin:4px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:13px;color:var(--soft)}
+.abil{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.abil div{border:2px solid var(--red);border-radius:8px;text-align:center;padding:4px 0}
+.abil span{display:block;font-size:13px;color:var(--soft)}
+.abil b{font-size:20px}
+.abil i{display:block;font-style:normal;font-size:14px}
+#out{min-height:320px;font:15px/1.5 ui-monospace,Consolas,monospace}
+#status{min-height:1.5em;font-weight:600;color:var(--grn)}
+[hidden]{display:none!important}
+header nav{margin-top:14px}
+header nav button{background:#fff;color:#8c1c26;border-color:#fff}
+header nav button[aria-current=page]{background:#5e0f17;color:#fff;border-color:#fff}
+.charbar{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.charbar>div{flex:0 1 18em}
+input[type=file]{font:inherit;font-size:16px;min-height:44px;max-width:100%}
+.advwrap{max-width:900px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.advwrap section.card{margin-bottom:20px}
+.say{font-weight:700;color:var(--grn);min-height:1.5em;font-size:18px;margin:8px 0 0}
+.res{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.res span{flex:1 1 14em}
+.log{padding-left:1.4em;margin:12px 0 0}
+.log li{margin:4px 0}
+#luPanel{border:2px solid var(--red)}
+body.lu .base{display:none!important}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.wrap>aside,.wrap>form{grid-column:1;grid-row:auto;position:static}}
+@media(max-width:420px){.abil{grid-template-columns:repeat(3,minmax(0,1fr))}section{padding:16px}}
+@media(prefers-reduced-motion:no-preference){.big b,.stat b{transition:color .3s}}
+</style>
+</head>
+<body>
+<header>
+<h1>D&amp;D Accessible Sheet</h1>
+<p>Build a D&amp;D 5th edition character, then play it on the Adventure screen or download the sheet. Characters are saved in this browser as you go.</p>
+<nav class="row" aria-label="Screens"><button type="button" id="navBuild" aria-current="page">Build character</button><button type="button" id="navAdv" aria-current="false">Adventure</button></nav>
+</header>
+<div class="charbar" role="region" aria-label="Saved characters">
+<div><label for="charSel">Character</label><select id="charSel"></select></div>
+<button type="button" id="newChar">New character</button>
+<button type="button" id="expChar">Export to file</button>
+<div><label for="impChar">Import a character file</label><input type="file" id="impChar" accept=".json,application/json"></div>
+<button type="button" id="delChar">Delete character</button>
+<p id="charSay" role="status" aria-live="polite" style="flex-basis:100%;margin:0;font-weight:600;color:var(--grn);min-height:1.5em"></p>
+<div id="delAsk" hidden style="flex-basis:100%"><p class="warn" id="delQ"></p><div class="row"><button type="button" id="delYes">Yes, delete it</button><button type="button" id="delNo">Keep it</button></div></div>
+</div>
+
+<div class="wrap" id="buildView">
+<aside aria-labelledby="sumH">
+<div class="card">
+<h2 id="sumH">Sheet at a glance</h2>
+<div class="who" id="sName">Unnamed hero</div>
+<div class="line" id="sLine"></div>
+<div class="stats" id="sStats"></div>
+<div class="abil" id="sAbil"></div>
+<p class="hint" id="sWarn"></p>
+</div>
+</aside>
+
+<form id="f" autocomplete="off">
+<section id="luPanel" hidden aria-labelledby="luH">
+<h2 id="luH" tabindex="-1">Level up</h2>
+<p id="luNew"></p>
+<h3>Hit points</h3>
+<p id="luHpTxt" role="status" aria-live="polite"></p>
+<div class="row"><button type="button" id="luAvg">Take the average</button><button type="button" id="luRoll">Roll for it</button></div>
+<label for="luSubIn" style="margin-top:14px">Subclass</label><select id="luSubIn"></select>
+<p class="hint" id="luSubHint"></p>
+<p id="luMore"></p>
+<div class="row" style="margin-top:12px"><button type="button" class="main" id="luDone">Finish level up</button><button type="button" id="luCancel">Cancel level up</button></div>
+</section>
+<section aria-labelledby="h1s" data-part="who">
+<h2 id="h1s">Who you are</h2>
+<div class="grid">
+<div><label for="name">Character name</label><input type="text" id="name"></div>
+<div><label for="player">Player name</label><input type="text" id="player"></div>
+<div><label for="race">Race</label><select id="race"></select></div>
+<div><label for="cls">Class</label><select id="cls"></select></div>
+<div><label for="sub">Subclass</label><select id="sub"></select><p class="hint" id="subHint" role="status"></p></div>
+<div id="subOtherWrap" hidden><label for="subOther">Subclass name (from another book)</label><input type="text" id="subOther"></div>
+<div><label for="bg">Background</label><select id="bg"></select></div>
+<div id="subInfo" style="grid-column:1/-1"></div>
+<div><label for="align">Alignment</label><select id="align"></select></div>
+<div><label for="xp">Experience points</label><input type="number" id="xp" min="0" inputmode="numeric"></div>
+</div>
+<div id="flexBox" hidden>
+<h3>Racial bonuses you choose</h3>
+<div class="grid">
+<div><label for="fx1" id="fx1L">First bonus</label><select id="fx1"></select></div>
+<div><label for="fx2" id="fx2L">Second bonus</label><select id="fx2"></select></div>
+</div>
+</div>
+<label for="level" style="margin-top:16px">Level</label>
+<input type="range" id="level" min="1" max="20" value="1">
+<p class="hint" id="levelHint"></p>
+</section>
+
+<section aria-labelledby="h2s" data-part="abil">
+<h2 id="h2s">Ability scores</h2>
+<p class="hint base">Each ability has two sliders: the base score you rolled or bought, and any bonus from level-up improvements or feats. Racial bonuses are added for you.</p>
+<div class="row base" style="margin:12px 0">
+<button type="button" id="stdBtn">Use standard array</button>
+<button type="button" id="pbBtn">Reset to point buy</button>
+<button type="button" id="rollBtn">Roll 4d6, drop lowest</button>
+</div>
+<p class="hint base" id="pbHint"></p>
+<div id="abRows"></div>
+<p class="hint" id="asiHint"></p>
+</section>
+
+<section aria-labelledby="h3s" data-part="skills">
+<h2 id="h3s">Skills</h2>
+<p class="hint" id="skHint"></p>
+<button type="button" id="skClear" style="margin-top:8px">Clear my skill picks</button>
+<div id="skRows"></div>
+</section>
+
+<section aria-labelledby="h4s" data-part="armor">
+<h2 id="h4s">Armor, hit points and attacks</h2>
+<div class="grid">
+<div><label for="armor">Armor worn</label><select id="armor"></select></div>
+<div class="row" style="align-self:end"><label class="row" style="margin:0;min-height:44px"><input type="checkbox" id="shield"> Carrying a shield (+2 AC)</label></div>
+</div>
+<label for="acx" style="margin-top:12px">Extra AC from magic items or other effects</label>
+<input type="range" id="acx" min="0" max="5" value="0">
+<label for="hpo" style="margin-top:12px">Hit point maximum (leave blank to use the average)</label>
+<input type="number" id="hpo" min="1" inputmode="numeric">
+<p class="hint" id="hpHint"></p>
+<h3>Attacks</h3>
+<div class="grid">
+<div><label for="w1">Weapon 1</label><select id="w1"></select></div>
+<div><label for="w2">Weapon 2</label><select id="w2"></select></div>
+<div><label for="w3">Weapon 3</label><select id="w3"></select></div>
+</div>
+<p class="hint">Attack bonuses assume you are proficient with the weapon. Finesse weapons use your better of Strength and Dexterity.</p>
+</section>
+
+<section aria-labelledby="h5s" data-part="spells">
+<h2 id="h5s">Spells</h2>
+<p id="spHint"></p>
+<div id="spBoxes"></div>
+<p class="hint" id="spAside"></p>
+<label for="spells" style="margin-top:12px">Other spells (from race, feats or magic items)</label>
+<textarea id="spells" placeholder="For example, High Elf cantrip: Fire Bolt"></textarea>
+</section>
+
+<section aria-labelledby="h6s" data-part="gear">
+<h2 id="h6s">Gear, languages and extra features</h2>
+<p id="allowHint"></p>
+<div id="chBoxes"></div>
+<p class="hint" id="chAside"></p>
+<div class="grid">
+<div><label for="langs">Other languages (from feats or your DM)</label><input type="text" id="langs"></div>
+<div><label for="tools">Other tools (from feats or your DM)</label><input type="text" id="tools"></div>
+<div><label for="gold">Gold pieces</label><input type="number" id="gold" min="0" inputmode="numeric"></div>
+</div>
+<label for="equip" style="margin-top:12px">Equipment</label>
+<textarea id="equip"></textarea>
+<p class="hint">Filled with your class and background starting gear, and your background's gold, when you pick them. Edit freely.</p>
+<label for="feats" style="margin-top:12px">Feats and other features</label>
+<textarea id="feats" placeholder="For example, Alert: +5 to initiative"></textarea>
+</section>
+
+<section aria-labelledby="h7s" data-part="story">
+<h2 id="h7s">Personality and story</h2>
+<div class="grid">
+<div><label for="traits">Personality traits</label><textarea id="traits"></textarea></div>
+<div><label for="ideals">Ideals</label><textarea id="ideals"></textarea></div>
+<div><label for="bonds">Bonds</label><textarea id="bonds"></textarea></div>
+<div><label for="flaws">Flaws</label><textarea id="flaws"></textarea></div>
+</div>
+<div class="grid" style="margin-top:12px">
+<div><label for="age">Age</label><input type="text" id="age"></div>
+<div><label for="height">Height</label><input type="text" id="height"></div>
+<div><label for="weight">Weight</label><input type="text" id="weight"></div>
+</div>
+<label for="looks" style="margin-top:12px">Appearance</label>
+<textarea id="looks"></textarea>
+<label for="story" style="margin-top:12px">Backstory</label>
+<textarea id="story" style="min-height:140px"></textarea>
+</section>
+
+<section aria-labelledby="h8s" data-part="finish">
+<h2 id="h8s">Finished sheet</h2>
+<div class="row">
+<button type="button" class="main" id="dlBtn">Download sheet as text file</button>
+<button type="button" id="cpBtn">Copy sheet text</button>
+<button type="button" id="resetBtn">Start over</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="resetAsk" hidden><p class="warn">Clear every field and start a new character?</p><div class="row"><button type="button" id="resetYes">Yes, clear everything</button><button type="button" id="resetNo">Keep my character</button></div></div>
+<label for="out" style="margin-top:12px">Sheet preview (read only)</label>
+<textarea id="out" readonly></textarea>
+</section>
+</form>
+</div>
+
+<main id="adv" class="advwrap" hidden aria-labelledby="advH">
+<section class="card">
+<h2 id="advH" tabindex="-1">Adventure</h2>
+<div class="who" id="aName"></div>
+<div class="line" id="aLine"></div>
+<div class="stats" id="aStats"></div>
+<p id="aSay" class="say" role="status" aria-live="polite"></p>
+</section>
+<section aria-labelledby="aDmgH">
+<h2 id="aDmgH">Damage and healing</h2>
+<label for="aAmt">Amount</label><input type="number" id="aAmt" min="1" inputmode="numeric">
+<div class="row" style="margin-top:10px"><button type="button" id="aDmg" class="main">Take damage</button><button type="button" id="aHeal">Heal</button><button type="button" id="aTemp">Set temporary hit points</button></div>
+<div id="aDeath" hidden><h3>Death saving throws</h3><p id="aDsTxt"></p><div class="row"><button type="button" id="aDsRoll" class="main">Roll a death save</button><button type="button" id="aDsS">Mark a success</button><button type="button" id="aDsF">Mark a failure</button></div></div>
+</section>
+<section id="aSpellSec" aria-labelledby="aSpH">
+<h2 id="aSpH">Cast a spell</h2>
+<p id="aSlots"></p>
+<div class="grid"><div><label for="aSpell">Spell</label><select id="aSpell"></select></div><div><label for="aSlot">Spell slot</label><select id="aSlot"></select></div></div>
+<div class="row" style="margin-top:10px"><button type="button" id="aCast" class="main">Cast</button><button type="button" id="aArc" hidden>Arcane Recovery</button></div>
+<p class="hint" id="aSpNote"></p>
+</section>
+<section id="aResSec" aria-labelledby="aResH">
+<h2 id="aResH">Class features to track</h2>
+<div id="aRes"></div>
+</section>
+<section aria-labelledby="aRollH">
+<h2 id="aRollH">Roll dice</h2>
+<div class="grid"><div><label for="aRoll">What to roll</label><select id="aRoll"></select></div><div><label for="aMode">Roll with</label><select id="aMode"><option value="n">Normal roll</option><option value="a">Advantage</option><option value="d">Disadvantage</option></select></div></div>
+<div class="row" style="margin-top:10px"><button type="button" id="aRollBtn" class="main">Roll</button><button type="button" id="aDmgRoll">Roll weapon damage</button><label class="row" style="margin:0;font-weight:400;min-height:44px"><input type="checkbox" id="aCrit"> Critical hit</label></div>
+<p class="hint">Roll weapon damage uses the weapon chosen in What to roll.</p>
+</section>
+<section aria-labelledby="aRestH">
+<h2 id="aRestH">Rest and level up</h2>
+<p id="aHdTxt"></p>
+<div class="row"><button type="button" id="aShort">Short rest</button><button type="button" id="aHd">Spend a hit die</button><button type="button" id="aLong">Long rest</button><button type="button" id="aLvl" class="main">Level up</button></div>
+</section>
+<section aria-labelledby="aLogH">
+<h2 id="aLogH">Adventure log</h2>
+<button type="button" id="aUndo">Undo last action</button>
+<ol id="aLog" class="log"></ol>
+</section>
+</main>
+<footer style="max-width:900px;margin:24px auto;padding:0 16px 32px;font-size:.9rem"><p>D&amp;D Accessible Sheet is a free character builder and tracker made for screen reader users, following the 2014 fifth edition rules. Your characters are saved only in your own browser. <a href="https://github.com/musicmyxtress/dnd-accessible-sheet">Source code and feedback on GitHub</a>.</p><p>Unofficial fan content. Not affiliated with or endorsed by Wizards of the Coast. Dungeons &amp; Dragons and D&amp;D are trademarks of Wizards of the Coast. Feature descriptions are short summaries; check your books for full rules.</p></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const AB=[['str','Strength'],['dex','Dexterity'],['con','Constitution'],['int','Intelligence'],['wis','Wisdom'],['cha','Charisma']];
+const ABN=Object.fromEntries(AB);
+const SK=[['Acrobatics','dex'],['Animal Handling','wis'],['Arcana','int'],['Athletics','str'],['Deception','cha'],['History','int'],['Insight','wis'],['Intimidation','cha'],['Investigation','int'],['Medicine','wis'],['Nature','int'],['Perception','wis'],['Performance','cha'],['Persuasion','cha'],['Religion','int'],['Sleight of Hand','dex'],['Stealth','dex'],['Survival','wis']];
+const DV='Darkvision 60 ft';
+const RA={
+'Human':{b:{str:1,dex:1,con:1,int:1,wis:1,cha:1},sp:30,lang:['Common'],lx:1,t:['Extra language of your choice']},
+'Human (variant)':{b:{},flex:[1,1],sp:30,lang:['Common'],lx:1,t:['One skill proficiency of your choice','One feat of your choice']},
+'Dwarf (hill)':{b:{con:2,wis:1},sp:25,hp:1,lang:['Common','Dwarvish'],t:[DV,'Dwarven Resilience','Dwarven Combat Training','Stonecunning','Dwarven Toughness (+1 HP per level)']},
+'Dwarf (mountain)':{b:{con:2,str:2},sp:25,lang:['Common','Dwarvish'],t:[DV,'Dwarven Resilience','Dwarven Combat Training','Dwarven Armor Training','Stonecunning']},
+'Elf (high)':{b:{dex:2,int:1},sp:30,sk:'Perception',lang:['Common','Elvish'],lx:1,t:[DV,'Keen Senses','Fey Ancestry','Trance','Elf Weapon Training','One wizard cantrip (Intelligence)']},
+'Elf (wood)':{b:{dex:2,wis:1},sp:35,sk:'Perception',lang:['Common','Elvish'],t:[DV,'Keen Senses','Fey Ancestry','Trance','Elf Weapon Training','Fleet of Foot','Mask of the Wild']},
+'Halfling (lightfoot)':{b:{dex:2,cha:1},sp:25,lang:['Common','Halfling'],t:['Lucky','Brave','Halfling Nimbleness','Naturally Stealthy']},
+'Halfling (stout)':{b:{dex:2,con:1},sp:25,lang:['Common','Halfling'],t:['Lucky','Brave','Halfling Nimbleness','Stout Resilience']},
+'Dragonborn':{b:{str:2,cha:1},sp:30,lang:['Common','Draconic'],t:['Draconic Ancestry','Breath Weapon','Damage Resistance']},
+'Gnome (rock)':{b:{int:2,con:1},sp:25,lang:['Common','Gnomish'],t:[DV,'Gnome Cunning',"Artificer's Lore",'Tinker']},
+'Gnome (forest)':{b:{int:2,dex:1},sp:25,lang:['Common','Gnomish'],t:[DV,'Gnome Cunning','Natural Illusionist','Speak with Small Beasts']},
+'Half-Elf':{b:{cha:2},flex:[1,1],sp:30,lang:['Common','Elvish'],lx:1,t:[DV,'Fey Ancestry','Skill Versatility (two skills of your choice)']},
+'Half-Orc':{b:{str:2,con:1},sp:30,sk:'Intimidation',lang:['Common','Orc'],t:[DV,'Menacing','Relentless Endurance','Savage Attacks']},
+'Tiefling':{b:{cha:2,int:1},sp:30,lang:['Common','Infernal'],t:[DV,'Hellish Resistance','Infernal Legacy']},
+'Custom lineage':{b:{},flex:[2,1],sp:30,lang:['Common'],lx:1,t:['Choose your own +2 and +1']}
+};
+const ASI='Ability Score Improvement';
+const F=s=>s.split('|').map(x=>x.replace(/\bASI\b/,ASI));
+const CL={
+Barbarian:{hd:12,sv:['str','con'],n:2,sk:['Animal Handling','Athletics','Intimidation','Nature','Perception','Survival'],pri:['str','con','dex','wis','cha','int'],ar:'Light armor, medium armor, shields',wp:'Simple weapons, martial weapons',kit:'Greataxe\nTwo handaxes\nExplorer\'s pack\nFour javelins',ft:F('Rage, Unarmored Defense|Reckless Attack, Danger Sense|Primal Path|ASI|Extra Attack, Fast Movement|Path feature|Feral Instinct|ASI|Brutal Critical (1 die)|Path feature|Relentless Rage|ASI|Brutal Critical (2 dice)|Path feature|Persistent Rage|ASI|Brutal Critical (3 dice)|Indomitable Might|ASI|Primal Champion')},
+Bard:{hd:8,sv:['dex','cha'],n:3,sk:SK.map(s=>s[0]),cast:'cha',kind:'full',pri:['cha','dex','con','wis','int','str'],ar:'Light armor',wp:'Simple weapons, hand crossbows, longswords, rapiers, shortswords',kit:'Rapier\nDiplomat\'s pack\nLute\nLeather armor\nDagger',ft:F('Spellcasting, Bardic Inspiration (d6)|Jack of All Trades, Song of Rest (d6)|Bard College, Expertise|ASI|Bardic Inspiration (d8), Font of Inspiration|Countercharm, College feature||ASI|Song of Rest (d8)|Bardic Inspiration (d10), Expertise, Magical Secrets||ASI|Song of Rest (d10)|Magical Secrets, College feature|Bardic Inspiration (d12)|ASI|Song of Rest (d12)|Magical Secrets|ASI|Superior Inspiration')},
+Cleric:{hd:8,sv:['wis','cha'],n:2,sk:['History','Insight','Medicine','Persuasion','Religion'],cast:'wis',kind:'full',pri:['wis','con','str','dex','cha','int'],ar:'Light armor, medium armor, shields',wp:'Simple weapons',kit:'Mace\nScale mail\nLight crossbow and 20 bolts\nPriest\'s pack\nShield\nHoly symbol',ft:F('Spellcasting, Divine Domain|Channel Divinity (1 per rest), Domain feature||ASI|Destroy Undead (CR 1/2)|Channel Divinity (2 per rest), Domain feature||ASI, Destroy Undead (CR 1), Domain feature||Divine Intervention|Destroy Undead (CR 2)|ASI||Destroy Undead (CR 3)||ASI|Destroy Undead (CR 4), Domain feature|Channel Divinity (3 per rest)|ASI|Divine Intervention improvement')},
+Druid:{hd:8,sv:['int','wis'],n:2,sk:['Arcana','Animal Handling','Insight','Medicine','Nature','Perception','Religion','Survival'],cast:'wis',kind:'full',pri:['wis','con','dex','int','cha','str'],ar:'Light armor, medium armor, shields (nonmetal)',wp:'Clubs, daggers, darts, javelins, maces, quarterstaffs, scimitars, sickles, slings, spears',tools:'Herbalism kit',kit:'Wooden shield\nScimitar\nLeather armor\nExplorer\'s pack\nDruidic focus',ft:F('Druidic, Spellcasting|Wild Shape, Druid Circle||Wild Shape improvement, ASI||Circle feature||Wild Shape improvement, ASI||Circle feature||ASI||Circle feature||ASI||Timeless Body, Beast Spells|ASI|Archdruid')},
+Fighter:{hd:10,sv:['str','con'],n:2,sk:['Acrobatics','Animal Handling','Athletics','History','Insight','Intimidation','Perception','Survival'],pri:['str','con','dex','wis','cha','int'],ar:'All armor, shields',wp:'Simple weapons, martial weapons',kit:'Chain mail\nLongsword\nShield\nLight crossbow and 20 bolts\nDungeoneer\'s pack',ft:F('Fighting Style, Second Wind|Action Surge (one use)|Martial Archetype|ASI|Extra Attack|ASI|Archetype feature|ASI|Indomitable (one use)|Archetype feature|Extra Attack (2)|ASI|Indomitable (two uses)|ASI|Archetype feature|ASI|Action Surge (two uses), Indomitable (three uses)|Archetype feature|ASI|Extra Attack (3)')},
+Monk:{hd:8,sv:['str','dex'],n:2,sk:['Acrobatics','Athletics','History','Insight','Religion','Stealth'],pri:['dex','wis','con','str','int','cha'],ar:'None',wp:'Simple weapons, shortswords',kit:'Shortsword\nDungeoneer\'s pack\n10 darts',ft:F('Unarmored Defense, Martial Arts|Ki, Unarmored Movement|Monastic Tradition, Deflect Missiles|ASI, Slow Fall|Extra Attack, Stunning Strike|Ki-Empowered Strikes, Tradition feature|Evasion, Stillness of Mind|ASI|Unarmored Movement improvement|Purity of Body|Tradition feature|ASI|Tongue of the Sun and Moon|Diamond Soul|Timeless Body|ASI|Tradition feature|Empty Body|ASI|Perfect Self')},
+Paladin:{hd:10,sv:['wis','cha'],n:2,sk:['Athletics','Insight','Intimidation','Medicine','Persuasion','Religion'],cast:'cha',kind:'half',pri:['str','cha','con','wis','dex','int'],ar:'All armor, shields',wp:'Simple weapons, martial weapons',kit:'Longsword\nShield\nFive javelins\nPriest\'s pack\nChain mail\nHoly symbol',ft:F('Divine Sense, Lay on Hands|Fighting Style, Spellcasting, Divine Smite|Divine Health, Sacred Oath|ASI|Extra Attack|Aura of Protection|Oath feature|ASI||Aura of Courage|Improved Divine Smite|ASI||Cleansing Touch|Oath feature|ASI||Aura improvements|ASI|Oath feature')},
+Ranger:{hd:10,sv:['str','dex'],n:3,sk:['Animal Handling','Athletics','Insight','Investigation','Nature','Perception','Stealth','Survival'],cast:'wis',kind:'half',pri:['dex','wis','con','str','int','cha'],ar:'Light armor, medium armor, shields',wp:'Simple weapons, martial weapons',kit:'Scale mail\nTwo shortswords\nDungeoneer\'s pack\nLongbow and quiver of 20 arrows',ft:F('Favored Enemy, Natural Explorer|Fighting Style, Spellcasting|Ranger Archetype, Primeval Awareness|ASI|Extra Attack|Favored Enemy and Natural Explorer improvements|Archetype feature|ASI, Land\'s Stride||Natural Explorer improvement, Hide in Plain Sight|Archetype feature|ASI||Favored Enemy improvement, Vanish|Archetype feature|ASI||Feral Senses|ASI|Foe Slayer')},
+Rogue:{hd:8,sv:['dex','int'],n:4,sk:['Acrobatics','Athletics','Deception','Insight','Intimidation','Investigation','Perception','Performance','Persuasion','Sleight of Hand','Stealth'],pri:['dex','con','int','wis','cha','str'],ar:'Light armor',wp:'Simple weapons, hand crossbows, longswords, rapiers, shortswords',tools:"Thieves' tools",kit:'Rapier\nShortbow and quiver of 20 arrows\nBurglar\'s pack\nLeather armor\nTwo daggers\nThieves\' tools',ft:F("Expertise, Sneak Attack, Thieves' Cant|Cunning Action|Roguish Archetype|ASI|Uncanny Dodge|Expertise|Evasion|ASI|Archetype feature|ASI|Reliable Talent|ASI|Archetype feature|Blindsense|Slippery Mind|ASI|Archetype feature|Elusive|ASI|Stroke of Luck")},
+Sorcerer:{hd:6,sv:['con','cha'],n:2,sk:['Arcana','Deception','Insight','Intimidation','Persuasion','Religion'],cast:'cha',kind:'full',pri:['cha','con','dex','wis','int','str'],ar:'None',wp:'Daggers, darts, slings, quarterstaffs, light crossbows',kit:'Light crossbow and 20 bolts\nComponent pouch\nDungeoneer\'s pack\nTwo daggers',ft:F('Spellcasting, Sorcerous Origin|Font of Magic|Metamagic|ASI||Origin feature||ASI||Metamagic||ASI||Origin feature||ASI|Metamagic|Origin feature|ASI|Sorcerous Restoration')},
+Warlock:{hd:8,sv:['wis','cha'],n:2,sk:['Arcana','Deception','History','Intimidation','Investigation','Nature','Religion'],cast:'cha',kind:'pact',pri:['cha','con','dex','wis','int','str'],ar:'Light armor',wp:'Simple weapons',kit:'Light crossbow and 20 bolts\nComponent pouch\nScholar\'s pack\nLeather armor\nTwo daggers',ft:F('Otherworldly Patron, Pact Magic|Eldritch Invocations|Pact Boon|ASI||Patron feature||ASI||Patron feature|Mystic Arcanum (6th level)|ASI|Mystic Arcanum (7th level)|Patron feature|Mystic Arcanum (8th level)|ASI|Mystic Arcanum (9th level)||ASI|Eldritch Master')},
+Wizard:{hd:6,sv:['int','wis'],n:2,sk:['Arcana','History','Insight','Investigation','Medicine','Religion'],cast:'int',kind:'full',pri:['int','con','dex','wis','cha','str'],ar:'None',wp:'Daggers, darts, slings, quarterstaffs, light crossbows',kit:'Quarterstaff\nComponent pouch\nScholar\'s pack\nSpellbook',ft:F('Spellcasting, Arcane Recovery|Arcane Tradition||ASI||Tradition feature||ASI||Tradition feature||ASI||Tradition feature||ASI||Spell Mastery|ASI|Signature Spells')}
+};
+const BG={
+'Acolyte':{sk:['Insight','Religion'],lang:2,gp:15,ft:'Shelter of the Faithful',gear:'Holy symbol\nPrayer book\n5 sticks of incense\nVestments\nCommon clothes'},
+'Charlatan':{sk:['Deception','Sleight of Hand'],t:['Disguise kit','Forgery kit'],gp:15,ft:'False Identity',gear:'Fine clothes\nDisguise kit\nCon tools of your choice'},
+'Criminal':{sk:['Deception','Stealth'],t:["Thieves' tools"],tc:['game'],gp:15,ft:'Criminal Contact',gear:'Crowbar\nDark common clothes with a hood'},
+'Entertainer':{sk:['Acrobatics','Performance'],t:['Disguise kit'],tc:['ins'],gp:15,ft:'By Popular Demand',gear:'Musical instrument\nFavor of an admirer\nCostume'},
+'Feylost':{sk:['Deception','Survival'],tc:['ins'],lang:1,lok:['Elvish','Gnomish','Goblin','Sylvan'],lnote:'Feylost: your background language must be Elvish, Gnomish, Goblin or Sylvan',gp:8,ft:'Feywild Connection',gear:"Musical instrument\nTraveler's clothes\nThree Feywild trinkets"},
+'Folk Hero':{sk:['Animal Handling','Survival'],t:['Vehicles (land)'],tc:['art'],gp:10,ft:'Rustic Hospitality',gear:"Artisan's tools\nShovel\nIron pot\nCommon clothes"},
+'Guild Artisan':{sk:['Insight','Persuasion'],tc:['art'],lang:1,gp:15,ft:'Guild Membership',gear:"Artisan's tools\nLetter of introduction from your guild\nTraveler's clothes"},
+'Haunted One':{sk:[],skc:[2,['Arcana','Investigation','Religion','Survival']],lang:2,lexo:1,lnote:'Haunted One: at least one of your background languages must be exotic',gp:0,ft:'Heart of Darkness',gear:"Monster hunter's pack: chest, crowbar, hammer, 3 wooden stakes, holy symbol, flask of holy water, manacles, steel mirror, flask of oil, tinderbox, 3 torches\nGothic trinket\nCommon clothes\n1 silver piece"},
+'Hermit':{sk:['Medicine','Religion'],t:['Herbalism kit'],lang:1,gp:5,ft:'Discovery',gear:'Scroll case of notes\nWinter blanket\nCommon clothes\nHerbalism kit'},
+'Noble':{sk:['History','Persuasion'],tc:['game'],lang:1,gp:25,ft:'Position of Privilege',gear:'Fine clothes\nSignet ring\nScroll of pedigree'},
+'Outlander':{sk:['Athletics','Survival'],tc:['ins'],lang:1,gp:10,ft:'Wanderer',gear:"Staff\nHunting trap\nAnimal trophy\nTraveler's clothes"},
+'Sage':{sk:['Arcana','History'],lang:2,gp:10,ft:'Researcher',gear:'Bottle of ink\nQuill\nSmall knife\nLetter from a dead colleague\nCommon clothes'},
+'Sailor':{sk:['Athletics','Perception'],t:["Navigator's tools",'Vehicles (water)'],gp:10,ft:"Ship's Passage",gear:'Belaying pin (club)\n50 feet of silk rope\nLucky charm\nCommon clothes'},
+'Soldier':{sk:['Athletics','Intimidation'],t:['Vehicles (land)'],tc:['game'],gp:10,ft:'Military Rank',gear:'Insignia of rank\nTrophy from a fallen enemy\nBone dice or deck of cards\nCommon clothes'},
+'Urchin':{sk:['Sleight of Hand','Stealth'],t:['Disguise kit',"Thieves' tools"],gp:10,ft:'City Secrets',gear:'Small knife\nMap of your home city\nPet mouse\nToken from your parents\nCommon clothes'},
+'Custom (pick your own skills)':{sk:[],tc:['any'],lang:1,gp:10,ft:'One background feature of your choice',gear:''}
+};
+const ART=["Alchemist's supplies","Brewer's supplies","Calligrapher's supplies","Carpenter's tools","Cartographer's tools","Cobbler's tools","Cook's utensils","Glassblower's tools","Jeweler's tools","Leatherworker's tools","Mason's tools","Painter's supplies","Potter's tools","Smith's tools","Tinker's tools","Weaver's tools","Woodcarver's tools"];
+const INS=['Bagpipes','Drum','Dulcimer','Flute','Horn','Lute','Lyre','Pan flute','Shawm','Viol'];
+const GAME=['Dice set','Dragonchess set','Playing card set','Three-Dragon Ante set'];
+const TC={art:["Artisan's tools",ART],ins:['Musical instrument',INS],game:['Gaming set',GAME],artins:["Artisan's tools or musical instrument",[...ART,...INS]],dwarf:["Dwarven artisan's tools",["Smith's tools","Brewer's supplies","Mason's tools"]],any:['Tool of your choice',[...ART,...INS,...GAME,'Disguise kit','Forgery kit','Herbalism kit',"Navigator's tools","Poisoner's kit","Thieves' tools",'Vehicles (land)','Vehicles (water)']]};
+const CT={Bard:{tc:['ins','ins','ins']},Monk:{tc:['artins']},Druid:{t:['Herbalism kit'],lang:['Druidic']},Rogue:{t:["Thieves' tools"],lang:["Thieves' Cant"]}};
+const LANGS=[['Common','standard'],['Dwarvish','standard'],['Elvish','standard'],['Giant','standard'],['Gnomish','standard'],['Goblin','standard'],['Halfling','standard'],['Orc','standard'],['Abyssal','exotic'],['Celestial','exotic'],['Deep Speech','exotic'],['Draconic','exotic'],['Infernal','exotic'],['Primordial','exotic'],['Sylvan','exotic'],['Undercommon','exotic']];
+const ACAT={'Padded':'L','Leather':'L','Studded leather':'L','Hide':'M','Chain shirt':'M','Scale mail':'M','Breastplate':'M','Half plate':'M','Ring mail':'H','Chain mail':'H','Splint':'H','Plate':'H'};
+const ACN={L:'light',M:'medium',H:'heavy'};
+const STRREQ={'Chain mail':13,'Splint':15,'Plate':15};
+const METAL=['Chain shirt','Scale mail','Breastplate','Half plate','Ring mail','Chain mail','Splint','Plate'];
+const CAP={Barbarian:'LMS',Bard:'L',Cleric:'LMS',Druid:'LMS',Fighter:'LMHS',Monk:'',Paladin:'LMHS',Ranger:'LMS',Rogue:'L',Sorcerer:'',Warlock:'L',Wizard:''};
+const SIMPLE=new Set(['Unarmed strike','Club','Dagger','Handaxe','Javelin','Mace','Quarterstaff','Spear','Light crossbow','Shortbow','Dart','Sling']);
+const CWP={Barbarian:'SM',Bard:'S|Hand crossbow|Longsword|Rapier|Shortsword',Cleric:'S',Druid:'|Club|Dagger|Dart|Javelin|Mace|Quarterstaff|Scimitar|Sling|Spear',Fighter:'SM',Monk:'S|Shortsword',Paladin:'SM',Ranger:'SM',Rogue:'S|Hand crossbow|Longsword|Rapier|Shortsword',Sorcerer:'|Dagger|Dart|Sling|Quarterstaff|Light crossbow',Warlock:'S',Wizard:'|Dagger|Dart|Sling|Quarterstaff|Light crossbow'};
+const raceWp=rn=>rn.startsWith('Elf')?['Longsword','Shortsword','Shortbow','Longbow']:rn.startsWith('Dwarf')?['Battleaxe','Handaxe','Warhammer']:[];
+const raceTools=rn=>rn.startsWith('Dwarf')?{tc:['dwarf']}:rn==='Gnome (rock)'?{t:["Tinker's tools"]}:{};
+const wpOK=(cn,rn,wn)=>{if(wn==='None'||wn==='Unarmed strike')return true;const [cat,...names]=CWP[cn].split('|');return (SIMPLE.has(wn)?cat.includes('S'):cat.includes('M'))||names.includes(wn)||raceWp(rn).includes(wn)||subMart||subWp.includes(wn)};
+const arOK=(cn,rn,an)=>{if(!ACAT[an])return true;const cap=CAP[cn]+(rn==='Dwarf (mountain)'?'LM':'')+subAr;return cap.includes(ACAT[an])};
+const AL=['Lawful good','Neutral good','Chaotic good','Lawful neutral','True neutral','Chaotic neutral','Lawful evil','Neutral evil','Chaotic evil','Unaligned'];
+// armor: base, dex cap (null = no cap, 0 = none), heavy
+const AR={'No armor':null,'Padded':[11,null],'Leather':[11,null],'Studded leather':[12,null],'Hide':[12,2],'Chain shirt':[13,2],'Scale mail':[14,2],'Breastplate':[14,2],'Half plate':[15,2],'Ring mail':[14,0,1],'Chain mail':[16,0,1],'Splint':[17,0,1],'Plate':[18,0,1]};
+// weapon: dice, type, flags f=finesse r=ranged s=simple melee monk-able
+const WP={'None':null,'Unarmed strike':['1','bludgeoning','s'],'Club':['1d4','bludgeoning','s'],'Dagger':['1d4','piercing','fs'],'Handaxe':['1d6','slashing','s'],'Javelin':['1d6','piercing','s'],'Mace':['1d6','bludgeoning','s'],'Quarterstaff':['1d6','bludgeoning (1d8 two-handed)','s'],'Spear':['1d6','piercing (1d8 two-handed)','s'],'Light crossbow':['1d8','piercing','r'],'Shortbow':['1d6','piercing','r'],'Dart':['1d4','piercing','fr'],'Sling':['1d4','bludgeoning','r'],'Battleaxe':['1d8','slashing (1d10 two-handed)',''],'Flail':['1d8','bludgeoning',''],'Glaive':['1d10','slashing',''],'Greataxe':['1d12','slashing',''],'Greatsword':['2d6','slashing',''],'Halberd':['1d10','slashing',''],'Longsword':['1d8','slashing (1d10 two-handed)',''],'Maul':['2d6','bludgeoning',''],'Morningstar':['1d8','piercing',''],'Rapier':['1d8','piercing','f'],'Scimitar':['1d6','slashing','f'],'Shortsword':['1d6','piercing','fs'],'Warhammer':['1d8','bludgeoning (1d10 two-handed)',''],'Whip':['1d4','slashing','f'],'Hand crossbow':['1d6','piercing','r'],'Heavy crossbow':['1d10','piercing','r'],'Longbow':['1d8','piercing','r']};
+const SLOTS=[[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];
+// spells by level (index 0 = cantrips); class letters: b bard, c cleric, d druid, p paladin, r ranger, s sorcerer, k warlock, w wizard
+const SPD=[
+"Acid Splash:sw;Blade Ward:bskw;Chill Touch:skw;Dancing Lights:bsw;Druidcraft:d;Eldritch Blast:k;Fire Bolt:sw;Friends:bskw;Guidance:cd;Light:bcsw;Mage Hand:bskw;Mending:bcdsw;Message:bsw;Minor Illusion:bskw;Poison Spray:dskw;Prestidigitation:bskw;Produce Flame:d;Ray of Frost:sw;Resistance:cd;Sacred Flame:c;Shillelagh:d;Shocking Grasp:sw;Spare the Dying:c;Thaumaturgy:c;Thorn Whip:d;True Strike:bskw;Vicious Mockery:b;Mind Sliver:skw",
+"Alarm:rw;Animal Friendship:bdr;Armor of Agathys:k;Arms of Hadar:k;Bane:bc;Bless:cp;Burning Hands:sw;Charm Person:bdksw;Chromatic Orb:sw;Color Spray:sw;Command:cp;Compelled Duel:p;Comprehend Languages:bskw;Create or Destroy Water:cd;Cure Wounds:bcdpr;Detect Evil and Good:cp;Detect Magic:bcdprsw;Detect Poison and Disease:cdpr;Disguise Self:bsw;Dissonant Whispers:b;Divine Favor:p;Ensnaring Strike:r;Entangle:d;Expeditious Retreat:skw;Faerie Fire:bd;False Life:sw;Feather Fall:bsw;Find Familiar:w;Fog Cloud:drsw;Goodberry:dr;Grease:w;Guiding Bolt:c;Hail of Thorns:r;Healing Word:bcd;Hellish Rebuke:k;Heroism:bp;Hex:k;Hunter's Mark:r;Identify:bw;Illusory Script:bkw;Inflict Wounds:c;Jump:drsw;Longstrider:bdrw;Mage Armor:sw;Magic Missile:sw;Protection from Evil and Good:ckpw;Purify Food and Drink:cdp;Ray of Sickness:sw;Sanctuary:c;Searing Smite:p;Shield:sw;Shield of Faith:cp;Silent Image:bsw;Sleep:bsw;Speak with Animals:bdr;Tasha's Hideous Laughter:bw;Tenser's Floating Disk:w;Thunderous Smite:p;Thunderwave:bdsw;Unseen Servant:bkw;Witch Bolt:skw;Wrathful Smite:p",
+"Aid:cp;Alter Self:sw;Animal Messenger:bdr;Arcane Lock:w;Augury:c;Barkskin:dr;Blindness/Deafness:bcsw;Blur:sw;Branding Smite:p;Calm Emotions:bc;Cloud of Daggers:bskw;Continual Flame:cw;Cordon of Arrows:r;Crown of Madness:bskw;Darkness:skw;Darkvision:drsw;Detect Thoughts:bsw;Enhance Ability:bcds;Enlarge/Reduce:sw;Enthrall:bk;Find Steed:p;Find Traps:cdr;Flame Blade:d;Flaming Sphere:dw;Gentle Repose:cw;Gust of Wind:dsw;Heat Metal:bd;Hold Person:bcdskw;Invisibility:bskw;Knock:bsw;Lesser Restoration:bcdpr;Levitate:sw;Locate Animals or Plants:bdr;Locate Object:bcdprw;Magic Mouth:bw;Magic Weapon:pw;Melf's Acid Arrow:w;Mirror Image:skw;Misty Step:skw;Moonbeam:d;Pass without Trace:dr;Phantasmal Force:bsw;Prayer of Healing:c;Protection from Poison:cdpr;Ray of Enfeeblement:kw;Rope Trick:w;Scorching Ray:sw;See Invisibility:bsw;Shatter:bskw;Silence:bcr;Spider Climb:skw;Spike Growth:dr;Spiritual Weapon:c;Suggestion:bskw;Warding Bond:c;Web:sw;Zone of Truth:bcp",
+"Animate Dead:cw;Aura of Vitality:p;Beacon of Hope:c;Bestow Curse:bcw;Blinding Smite:p;Blink:sw;Call Lightning:d;Clairvoyance:bcsw;Conjure Animals:dr;Conjure Barrage:r;Counterspell:skw;Create Food and Water:cp;Crusader's Mantle:p;Daylight:cdprs;Dispel Magic:bcdpskw;Elemental Weapon:p;Fear:bskw;Feign Death:bcdw;Fireball:sw;Fly:skw;Gaseous Form:skw;Glyph of Warding:bcw;Haste:sw;Hunger of Hadar:k;Hypnotic Pattern:bskw;Leomund's Tiny Hut:bw;Lightning Arrow:r;Lightning Bolt:sw;Magic Circle:ckpw;Major Image:bskw;Mass Healing Word:c;Meld into Stone:cd;Nondetection:brw;Phantom Steed:w;Plant Growth:bdr;Protection from Energy:cdrsw;Remove Curse:ckpw;Revivify:cp;Sending:bcw;Sleet Storm:dsw;Slow:sw;Speak with Dead:bc;Speak with Plants:bdr;Spirit Guardians:c;Stinking Cloud:bsw;Tongues:bcskw;Vampiric Touch:kw;Water Breathing:drsw;Water Walk:cdrs;Wind Wall:dr",
+"Arcane Eye:w;Aura of Life:p;Aura of Purity:p;Banishment:ckpsw;Blight:dskw;Compulsion:b;Confusion:bdsw;Conjure Minor Elementals:dw;Conjure Woodland Beings:dr;Control Water:cdw;Death Ward:cp;Dimension Door:bskw;Divination:c;Dominate Beast:ds;Evard's Black Tentacles:w;Summon Aberration:kw;Summon Construct:w;Summon Elemental:drw;Fabricate:w;Fire Shield:w;Freedom of Movement:bcdr;Giant Insect:d;Grasping Vine:dr;Greater Invisibility:bsw;Guardian of Faith:c;Hallucinatory Terrain:bdkw;Ice Storm:dsw;Leomund's Secret Chest:w;Locate Creature:bcdprw;Mordenkainen's Faithful Hound:w;Mordenkainen's Private Sanctum:w;Otiluke's Resilient Sphere:w;Phantasmal Killer:w;Polymorph:bdsw;Staggering Smite:p;Stone Shape:cdw;Stoneskin:drsw;Wall of Fire:dsw",
+"Animate Objects:bsw;Antilife Shell:d;Awaken:bd;Banishing Smite:p;Bigby's Hand:w;Circle of Power:p;Cloudkill:sw;Commune:c;Commune with Nature:dr;Cone of Cold:sw;Conjure Elemental:dw;Conjure Volley:r;Contact Other Plane:kw;Contagion:cd;Creation:sw;Destructive Wave:p;Dispel Evil and Good:cp;Dominate Person:bsw;Dream:bkw;Flame Strike:c;Geas:bcdpw;Greater Restoration:bcd;Hallow:c;Hold Monster:bskw;Insect Plague:cds;Legend Lore:bcw;Mass Cure Wounds:bcd;Mislead:bw;Modify Memory:bw;Passwall:w;Planar Binding:bcdw;Raise Dead:bcp;Rary's Telepathic Bond:w;Reincarnate:d;Scrying:bcdkw;Seeming:bsw;Swift Quiver:r;Telekinesis:sw;Teleportation Circle:bsw;Tree Stride:dr;Wall of Force:w;Wall of Stone:dsw",
+"Arcane Gate:skw;Blade Barrier:c;Chain Lightning:sw;Circle of Death:skw;Conjure Fey:dk;Contingency:w;Create Undead:ckw;Disintegrate:sw;Drawmij's Instant Summons:w;Eyebite:bskw;Find the Path:bcd;Flesh to Stone:kw;Forbiddance:c;Globe of Invulnerability:sw;Guards and Wards:bw;Harm:c;Heal:cd;Heroes' Feast:cd;Magic Jar:w;Mass Suggestion:bskw;Move Earth:dsw;Otto's Irresistible Dance:bw;Planar Ally:c;Programmed Illusion:bw;Sunbeam:dsw;Transport via Plants:d;True Seeing:bcskw;Wall of Ice:w;Wall of Thorns:d;Wind Walk:d;Word of Recall:c",
+"Conjure Celestial:c;Delayed Blast Fireball:sw;Divine Word:c;Etherealness:bcskw;Finger of Death:skw;Fire Storm:cds;Forcecage:bkw;Mirage Arcane:bdw;Mordenkainen's Magnificent Mansion:bw;Mordenkainen's Sword:bw;Plane Shift:cdskw;Prismatic Spray:sw;Project Image:bw;Regenerate:bcd;Resurrection:bc;Reverse Gravity:dsw;Sequester:w;Simulacrum:w;Symbol:bcw;Teleport:bsw",
+"Animal Shapes:d;Antimagic Field:cw;Antipathy/Sympathy:dw;Clone:w;Control Weather:cdw;Demiplane:kw;Dominate Monster:bskw;Earthquake:cds;Feeblemind:bdkw;Glibness:bk;Holy Aura:c;Incendiary Cloud:sw;Maze:w;Mind Blank:bw;Power Word Stun:bskw;Sunburst:dsw",
+"Astral Projection:ckw;Foresight:bdkw;Gate:csw;Imprisonment:kw;Mass Heal:c;Meteor Swarm:sw;Power Word Kill:bskw;Prismatic Wall:w;Shapechange:dw;Storm of Vengeance:d;Time Stop:sw;True Polymorph:bkw;True Resurrection:cd;Weird:w;Wish:s"];
+const SP={};SPD.forEach((s,l)=>s.split(';').forEach(e=>{const[n,c]=e.split(':');SP[n]={l,c}}));
+const CC={Bard:'b',Cleric:'c',Druid:'d',Paladin:'p',Ranger:'r',Sorcerer:'s',Warlock:'k',Wizard:'w'};
+const listFor=(cn,lo,hi)=>Object.keys(SP).filter(n=>SP[n].c.includes(CC[cn])&&SP[n].l>=lo&&SP[n].l<=hi).sort((a,b)=>SP[a].l-SP[b].l||a.localeCompare(b));
+// Subclasses: n name, b book (P Player's Handbook, X Xanathar's Guide, T Tasha's Cauldron), f features "level Name: what it does|...", sp bonus spells "class level:Spell,Spell;...", sk how those spells work (prep always prepared, known known free, exp added to your choices), x automatic effects
+const BOOK={P:"Player's Handbook",X:"Xanathar's Guide to Everything",T:"Tasha's Cauldron of Everything"};
+const SUBC={
+Barbarian:{lv:3,t:"Primal Path",list:[
+{n:"Path of the Berserker",b:"P",f:"3 Frenzy: when you rage you can choose to frenzy, making one extra melee weapon attack as a bonus action on each turn; when the rage ends you gain a level of exhaustion|6 Mindless Rage: you can't be charmed or frightened while raging, and those effects pause when you start raging|10 Intimidating Presence: use your action to frighten a creature within 30 feet (Wisdom save, DC 8 + proficiency + Charisma)|14 Retaliation: when a creature within 5 feet damages you, use your reaction to make a melee attack against it"},
+{n:"Path of the Totem Warrior",b:"P",f:"3 Spirit Seeker: cast Beast Sense and Speak with Animals as rituals|3 Totem Spirit: pick an animal. Bear: while raging, resistance to all damage except psychic. Eagle: while raging, enemies have disadvantage on opportunity attacks against you and you can Dash as a bonus action. Wolf: while raging, your allies have advantage on melee attacks against enemies within 5 feet of you. Elk and Tiger are in Sword Coast Adventurer's Guide|6 Aspect of the Beast: pick an animal. Bear: double carrying capacity and advantage on Strength checks to push, pull, lift or break. Eagle: see clearly up to a mile, and dim light doesn't hurt Perception. Wolf: track at a fast pace and move stealthily at a normal pace|10 Spirit Walker: cast Commune with Nature as a ritual|14 Totemic Attunement: pick an animal. Bear: while raging, enemies within 5 feet have disadvantage attacking anyone but you. Eagle: while raging, fly at your walking speed. Wolf: while raging, when you hit with a melee attack, knock a Large or smaller creature prone as a bonus action"},
+{n:"Path of the Ancestral Guardian",b:"X",f:"3 Ancestral Protectors: while raging, the first creature you hit on your turn has disadvantage on attacks against anyone but you, and everyone else has resistance to its damage, until your next turn|6 Spirit Shield: while raging, use your reaction to reduce damage to a creature you can see within 30 feet by 2d6 (3d6 at level 10, 4d6 at 14)|10 Consult the Spirits: cast Augury or Clairvoyance without a slot, once per short or long rest|14 Vengeful Ancestors: when Spirit Shield reduces damage, the attacker takes that much force damage"},
+{n:"Path of the Storm Herald",b:"X",f:"3 Storm Aura: while raging, you give off a 10 foot aura you can trigger as a bonus action. Desert: 2 fire damage to creatures in it (more as you level). Sea: one creature makes a Dexterity save or takes 1d6 lightning. Tundra: you and allies gain 2 temporary hit points (more as you level)|6 Storm Soul: Desert gives fire resistance, Sea lightning resistance and swimming, Tundra cold resistance|10 Shielding Storm: creatures of your choice in your aura share your Storm Soul resistance|14 Raging Storm: a reaction effect in your aura. Desert: fire damage to a creature that hits you. Sea: knock a creature you hit prone. Tundra: stop a creature's movement"},
+{n:"Path of the Zealot",b:"X",f:"3 Divine Fury: while raging, the first creature you hit each turn takes an extra 1d6 + half your barbarian level radiant or necrotic damage|3 Warrior of the Gods: spells that bring you back to life need no material components|6 Fanatical Focus: once per rage, reroll a failed saving throw|10 Zealous Presence: bonus action: up to ten creatures get advantage on attacks and saving throws until your next turn, once per long rest|14 Rage Beyond Death: while raging, dropping to 0 hit points doesn't knock you out; you only die when the rage ends if you're still at 0"},
+{n:"Path of the Beast",b:"T",f:"3 Form of the Beast: when you rage, grow a natural weapon. Bite: 1d8, and once per turn heal your proficiency bonus when you hit while under half health. Claws: 1d6, and an extra claw attack when you attack with one. Tail: 1d8 reach, and a reaction to add 1d8 to your AC against an attack|6 Bestial Soul: your natural weapons count as magical, and after a rest pick swimming, climbing, or a big jump|10 Infectious Fury: when you hit with a natural weapon, the target makes a Wisdom save or must attack another creature or take 2d12 psychic damage, proficiency bonus times per long rest|14 Call the Hunt: when you rage, up to five creatures add 1d6 damage once per turn, and you gain 5 temporary hit points for each, proficiency bonus times per long rest"},
+{n:"Path of Wild Magic",b:"T",f:"3 Magic Awareness: as an action, sense spells and magic items within 60 feet, proficiency bonus times per long rest|3 Wild Surge: when you rage, roll on the Wild Magic table for a random magical effect|6 Bolstering Magic: touch a creature to give it 1d3 on attacks and checks, or let it regain a spell slot of up to 3rd level by a d3 roll, proficiency bonus times per long rest|10 Unstable Backlash: when you take damage or fail a save while raging, you can reroll your wild surge|14 Controlled Surge: roll twice on the Wild Magic table and pick the result"}]},
+Bard:{lv:3,t:"Bard College",list:[
+{n:"College of Lore",b:"P",f:"3 Bonus Proficiencies: three skills of your choice; tick them under Skills|3 Cutting Words: when a creature you can see within 60 feet makes an attack, check or damage roll, use your reaction and a Bardic Inspiration die to subtract the die from it|6 Additional Magical Secrets: learn two spells from any class; list them under Other spells|14 Peerless Skill: spend a Bardic Inspiration die to add it to your own ability check"},
+{n:"College of Valor",b:"P",x:{ar:"MS",mart:1},f:"3 Bonus Proficiencies: medium armor, shields and martial weapons|3 Combat Inspiration: a creature with your Inspiration die can add it to a weapon damage roll, or to its AC against one attack|6 Extra Attack: attack twice when you take the Attack action|14 Battle Magic: after you cast a bard spell with your action, make one weapon attack as a bonus action"},
+{n:"College of Glamour",b:"X",f:"3 Mantle of Inspiration: bonus action: spend an Inspiration die so up to five creatures gain temporary hit points (5, rising with level) and can move without provoking opportunity attacks|3 Enthralling Performance: after performing for a minute, charm some listeners for an hour|6 Mantle of Majesty: bonus action: for a minute, cast Command as a bonus action each turn without a slot, once per long rest|14 Unbreakable Majesty: bonus action: for a minute, a creature attacking you must make a Charisma save or pick another target"},
+{n:"College of Swords",b:"X",x:{ar:"M",wpn:["Scimitar"]},f:"3 Bonus Proficiencies: medium armor and scimitars; a weapon you're proficient with can be your spellcasting focus|3 Fighting Style: Dueling (+2 damage with a one-handed weapon) or Two-Weapon Fighting|3 Blade Flourish: when you take the Attack action your speed rises by 10 feet, and on a hit you can spend an Inspiration die for a flourish: Defensive (add it to damage and AC), Slashing (damage another nearby creature too) or Mobile (push the target and follow it)|6 Extra Attack: attack twice when you take the Attack action|14 Master's Flourish: use a d6 for a flourish instead of spending an Inspiration die"},
+{n:"College of Whispers",b:"X",f:"3 Psychic Blades: when you hit with a weapon, spend an Inspiration die to deal 2d6 extra psychic damage (3d6 at 5, 5d6 at 10, 8d6 at 15), once per turn|3 Words of Terror: speak alone with a creature for a minute; it makes a Wisdom save or is frightened of you or someone you name for an hour|6 Mantle of Whispers: when a humanoid dies near you, capture its shadow and use it to take on that person's appearance for an hour|14 Shadow Lore: a creature makes a Wisdom save or believes you know its darkest secret and obeys you for 8 hours, once per long rest"},
+{n:"College of Creation",b:"T",f:"3 Mote of Potential: your Inspiration die adds a bonus: a reroll on checks, thunder damage around the target on attacks, or temporary hit points on saves|3 Performance of Creation: create a nonmagical item worth up to 20 times your bard level in gold, once per long rest|6 Animating Performance: animate a Large or smaller object as your Dancing Item companion for an hour, once per long rest|14 Creative Crescendo: create several items with Performance of Creation, with no value limit"},
+{n:"College of Eloquence",b:"T",f:"3 Silver Tongue: on Persuasion and Deception checks, treat a d20 roll of 9 or lower as a 10|3 Unsettling Words: bonus action: spend an Inspiration die to subtract it from a creature's next saving throw|6 Unfailing Inspiration: a creature keeps your Inspiration die if it adds it and still fails|6 Universal Speech: chosen creatures understand you for an hour, once per long rest|14 Infectious Inspiration: when a creature succeeds with your Inspiration die, use your reaction to give another creature one for free, Charisma modifier times per long rest"}]},
+Cleric:{lv:1,t:"Divine Domain",list:[
+{n:"Knowledge Domain",b:"P",sk:"prep",sp:"1:Command,Identify;3:Augury,Suggestion;5:Nondetection,Speak with Dead;7:Arcane Eye,Confusion;9:Legend Lore,Scrying",f:"1 Blessings of Knowledge: two extra languages, and two skills from Arcana, History, Nature and Religion with double proficiency|2 Channel Divinity, Knowledge of the Ages: gain proficiency with a skill or tool for 10 minutes|6 Channel Divinity, Read Thoughts: read a creature's surface thoughts, and cast Suggestion on it without a slot|8 Potent Spellcasting: add your Wisdom modifier to cleric cantrip damage|17 Visions of the Past: meditate to see recent visions of an object or place"},
+{n:"Life Domain",b:"P",sk:"prep",x:{ar:"H"},sp:"1:Bless,Cure Wounds;3:Lesser Restoration,Spiritual Weapon;5:Beacon of Hope,Revivify;7:Death Ward,Guardian of Faith;9:Mass Cure Wounds,Raise Dead",f:"1 Bonus Proficiency: heavy armor|1 Disciple of Life: healing spells of 1st level or higher restore an extra 2 + the spell's level|2 Channel Divinity, Preserve Life: restore hit points equal to five times your cleric level, split among creatures within 30 feet (up to half each one's maximum)|6 Blessed Healer: when you heal someone else with a spell, you heal 2 + the spell's level too|8 Divine Strike: once per turn, a weapon hit deals an extra 1d8 radiant damage (2d8 at level 14)|17 Supreme Healing: healing spell dice always roll their maximum"},
+{n:"Light Domain",b:"P",sk:"prep",sp:"1:Light,Burning Hands,Faerie Fire;3:Flaming Sphere,Scorching Ray;5:Daylight,Fireball;7:Guardian of Faith,Wall of Fire;9:Flame Strike,Scrying",f:"1 Bonus Cantrip: Light|1 Warding Flare: when a creature within 30 feet attacks you, use your reaction to give it disadvantage, Wisdom modifier times per long rest|2 Channel Divinity, Radiance of the Dawn: dispel magical darkness within 30 feet, and hostile creatures there take 2d10 + cleric level radiant damage (Constitution save for half)|6 Improved Flare: use Warding Flare when someone else is attacked|8 Potent Spellcasting: add your Wisdom modifier to cleric cantrip damage|17 Corona of Light: bright light around you gives enemies disadvantage on saves against fire and radiant spells"},
+{n:"Nature Domain",b:"P",sk:"prep",x:{ar:"H"},sp:"1:Animal Friendship,Speak with Animals;3:Barkskin,Spike Growth;5:Plant Growth,Wind Wall;7:Dominate Beast,Grasping Vine;9:Insect Plague,Tree Stride",f:"1 Acolyte of Nature: one druid cantrip, and one skill from Animal Handling, Nature or Survival|1 Bonus Proficiency: heavy armor|2 Channel Divinity, Charm Animals and Plants: beasts and plant creatures within 30 feet are charmed by you for a minute (Wisdom save)|6 Dampen Elements: when you or someone within 30 feet takes acid, cold, fire, lightning or thunder damage, use your reaction to give resistance|8 Divine Strike: once per turn, a weapon hit deals an extra 1d8 cold, fire or lightning damage (2d8 at 14)|17 Master of Nature: command creatures you've charmed as a bonus action"},
+{n:"Tempest Domain",b:"P",sk:"prep",x:{ar:"H",mart:1},sp:"1:Fog Cloud,Thunderwave;3:Gust of Wind,Shatter;5:Call Lightning,Sleet Storm;7:Control Water,Ice Storm;9:Destructive Wave,Insect Plague",f:"1 Bonus Proficiencies: martial weapons and heavy armor|1 Wrath of the Storm: when a creature within 5 feet hits you, use your reaction to deal 2d8 lightning or thunder damage (Dexterity save for half), Wisdom modifier times per long rest|2 Channel Divinity, Destructive Wrath: when you roll lightning or thunder damage, deal the maximum instead|6 Thunderous Strike: when you deal lightning damage to a Large or smaller creature, push it 10 feet|8 Divine Strike: once per turn, a weapon hit deals an extra 1d8 thunder damage (2d8 at 14)|17 Stormborn: fly at your walking speed outdoors"},
+{n:"Trickery Domain",b:"P",sk:"prep",sp:"1:Charm Person,Disguise Self;3:Mirror Image,Pass without Trace;5:Blink,Dispel Magic;7:Dimension Door,Polymorph;9:Dominate Person,Modify Memory",f:"1 Blessing of the Trickster: give a willing creature advantage on Stealth checks for an hour|2 Channel Divinity, Invoke Duplicity: create an illusory double for a minute; cast spells from its space, and get advantage attacking a creature near both of you|6 Channel Divinity, Cloak of Shadows: become invisible until the end of your next turn|8 Divine Strike: once per turn, a weapon hit deals an extra 1d8 poison damage (2d8 at 14)|17 Improved Duplicity: make up to four duplicates"},
+{n:"War Domain",b:"P",sk:"prep",x:{ar:"H",mart:1},sp:"1:Divine Favor,Shield of Faith;3:Magic Weapon,Spiritual Weapon;5:Crusader's Mantle,Spirit Guardians;7:Freedom of Movement,Stoneskin;9:Flame Strike,Hold Monster",f:"1 Bonus Proficiencies: martial weapons and heavy armor|1 War Priest: when you take the Attack action, make one weapon attack as a bonus action, Wisdom modifier times per long rest|2 Channel Divinity, Guided Strike: add +10 to one of your attack rolls|6 Channel Divinity, War God's Blessing: use your reaction to give +10 to an ally's attack roll|8 Divine Strike: once per turn, a weapon hit deals an extra 1d8 of the weapon's damage type (2d8 at 14)|17 Avatar of Battle: resistance to bludgeoning, piercing and slashing damage from nonmagical weapons"},
+{n:"Forge Domain",b:"X",sk:"prep",x:{ar:"H"},sp:"1:Identify,Searing Smite;3:Heat Metal,Magic Weapon;5:Elemental Weapon,Protection from Energy;7:Fabricate,Wall of Fire;9:Animate Objects,Creation",f:"1 Bonus Proficiencies: heavy armor and smith's tools|1 Blessing of the Forge: after a long rest, make one weapon or suit of armor magical with +1|2 Channel Divinity, Artisan's Blessing: spend an hour to make a metal item worth up to 100 gold|6 Soul of the Forge: resistance to fire damage, and +1 AC in heavy armor|8 Divine Strike: once per turn, a weapon hit deals an extra 1d8 fire damage (2d8 at 14)|17 Saint of Forge and Fire: immune to fire damage, and in heavy armor resistant to nonmagical weapon damage"},
+{n:"Grave Domain",b:"X",sk:"prep",sp:"1:Spare the Dying,Bane,False Life;3:Gentle Repose,Ray of Enfeeblement;5:Revivify,Vampiric Touch;7:Blight,Death Ward;9:Antilife Shell,Raise Dead",f:"1 Circle of Mortality: healing a creature at 0 hit points uses the maximum on the dice, and you know Spare the Dying, which you can cast as a bonus action at 30 feet|1 Eyes of the Grave: as an action, sense undead within 60 feet, Wisdom modifier times per long rest|2 Channel Divinity, Path to the Grave: curse a creature so the next attack that hits it deals double damage|6 Sentinel at Death's Door: use your reaction to turn a critical hit on you or an ally into a normal hit, Wisdom modifier times per long rest|8 Potent Spellcasting: add your Wisdom modifier to cleric cantrip damage|17 Keeper of Souls: when an enemy dies near you, you or an ally heal hit points equal to its hit dice"},
+{n:"Order Domain",b:"T",sk:"prep",x:{ar:"H"},sp:"1:Command,Heroism;3:Hold Person,Zone of Truth;5:Mass Healing Word,Slow;7:Compulsion,Locate Creature;9:Commune,Dominate Person",f:"1 Bonus Proficiencies: heavy armor, and Intimidation or Persuasion|1 Voice of Authority: when you cast a 1st level or higher spell on an ally, that ally can use its reaction to make a weapon attack|2 Channel Divinity, Order's Demand: creatures of your choice within 30 feet are charmed until the end of your next turn and can drop what they hold (Wisdom save)|6 Embodiment of the Law: cast enchantment spells as a bonus action, Wisdom modifier times per long rest|8 Divine Strike: once per turn, a weapon hit deals an extra 1d8 psychic damage (2d8 at 14)|17 Order's Wrath: a creature you hit with Divine Strike is cursed so the next ally hit deals 2d8 extra psychic damage"},
+{n:"Peace Domain",b:"T",sk:"prep",sp:"1:Heroism,Sanctuary;3:Aid,Warding Bond;5:Beacon of Hope,Sending;7:Aura of Purity,Otiluke's Resilient Sphere;9:Greater Restoration,Rary's Telepathic Bond",f:"1 Implement of Peace: one skill from Insight, Performance or Persuasion|1 Emboldening Bond: bond up to proficiency bonus creatures for 10 minutes; once per turn each can add 1d4 to an attack, check or save while near another bonded creature, proficiency bonus times per long rest|2 Channel Divinity, Balm of Peace: move without provoking opportunity attacks, and heal each creature you pass 2d6 + Wisdom modifier|6 Protective Bond: a bonded creature can teleport to take damage meant for another|8 Potent Spellcasting: add your Wisdom modifier to cleric cantrip damage|17 Expansive Bond: the bond's range rises to 60 feet, and a creature taking damage for another gets resistance"},
+{n:"Twilight Domain",b:"T",sk:"prep",x:{ar:"H",mart:1},sp:"1:Faerie Fire,Sleep;3:Moonbeam,See Invisibility;5:Aura of Vitality,Leomund's Tiny Hut;7:Aura of Life,Greater Invisibility;9:Circle of Power,Mislead",f:"1 Bonus Proficiencies: martial weapons and heavy armor|1 Eyes of Night: darkvision out to 300 feet, which you can share|1 Vigilant Blessing: as an action, give one creature advantage on its next initiative roll|2 Channel Divinity, Twilight Sanctuary: for a minute, a 30 foot sphere of twilight around you; each of your turns, creatures in it gain 1d6 + cleric level temporary hit points or end being charmed or frightened|6 Steps of Night: in dim light or darkness, fly at your walking speed for a minute, proficiency bonus times per long rest|8 Divine Strike: once per turn, a weapon hit deals an extra 1d8 radiant damage (2d8 at 14)|17 Twilight Shroud: creatures in your Twilight Sanctuary have half cover"}]},
+Druid:{lv:2,t:"Druid Circle",list:[
+{n:"Circle of the Land",b:"P",f:"2 Bonus Cantrip: one extra druid cantrip; list it under Other spells|2 Natural Recovery: during a short rest, recover spell slots with a total level up to half your druid level, once per long rest|3 Circle Spells: always prepared spells based on your chosen land (arctic, coast, desert, forest, grassland, mountain, swamp or Underdark); list them under Other spells|6 Land's Stride: nonmagical difficult terrain doesn't slow you, and you have advantage on saves against magical plants|10 Nature's Ward: immune to poison and disease, and elementals and fey can't charm or frighten you|14 Nature's Sanctuary: beasts and plants must make a Wisdom save to attack you"},
+{n:"Circle of the Moon",b:"P",f:"2 Combat Wild Shape: Wild Shape as a bonus action, and while transformed spend a spell slot to heal 1d8 per slot level as a bonus action|2 Circle Forms: Wild Shape into beasts up to challenge rating 1 (at level 6, up to a third of your druid level)|6 Primal Strike: your beast attacks count as magical|10 Elemental Wild Shape: spend two Wild Shape uses to become an air, earth, fire or water elemental|14 Thousand Forms: cast Alter Self at will"},
+{n:"Circle of Dreams",b:"X",f:"2 Balm of the Summer Court: a pool of d6s equal to your druid level; as a bonus action, spend some to heal a creature within 120 feet and give it 1 temporary hit point per die|6 Hearth of Moonlight and Shadow: during a rest, a 30 foot area gives +5 to Stealth and Perception and hides the light of fires|10 Hidden Paths: bonus action to teleport 60 feet, or teleport a willing creature 30 feet, Wisdom modifier times per long rest|14 Walker in Dreams: after a short rest, cast Dream, Scrying or Teleportation Circle once"},
+{n:"Circle of the Shepherd",b:"X",f:"2 Speech of the Woods: speak Sylvan, and talk with beasts at will|2 Spirit Totem: bonus action: summon a spirit aura for a minute. Bear: temporary hit points and advantage on Strength. Hawk: your reaction gives advantage on an attack. Unicorn: advantage on finding creatures, and extra healing from your spells|6 Mighty Summoner: beasts and fey you summon get 2 extra hit points per hit die and magical attacks|10 Guardian Spirit: summoned beasts and fey ending their turn in your totem's aura heal half your druid level|14 Faithful Summons: when you drop to 0 hit points or are incapacitated, four beasts appear to protect you, once per long rest"},
+{n:"Circle of Spores",b:"T",sk:"prep",sp:"2:Chill Touch;3:Blindness/Deafness,Gentle Repose;5:Animate Dead,Gaseous Form;7:Blight,Confusion;9:Cloudkill,Contagion",f:"2 Circle Spells: always prepared, listed under Spells|2 Halo of Spores: use your reaction to deal 1d4 necrotic damage to a creature moving or starting its turn within 10 feet (Constitution save), more at higher levels|2 Symbiotic Entity: spend a Wild Shape use to gain 4 temporary hit points per druid level, double your Halo damage, and add 1d6 necrotic to melee hits, for 10 minutes|6 Fungal Infestation: when a beast or humanoid dies near you, animate it as a zombie with 1 hit point for an hour, Wisdom modifier times per long rest|10 Spreading Spores: throw your Halo as a 10 foot cube cloud|14 Fungal Body: you can't be blinded, deafened, frightened or poisoned, and critical hits against you count as normal hits"},
+{n:"Circle of Stars",b:"T",f:"2 Star Map: you know the Guidance cantrip, always have Guiding Bolt prepared, and can cast it free proficiency bonus times per long rest; list them under Other spells|2 Starry Form: spend a Wild Shape use to glow with a constellation for 10 minutes. Archer: bonus action ranged spell attack for 1d8 + Wisdom radiant. Chalice: healing spells heal another creature 1d8 + Wisdom. Dragon: treat a d20 of 9 or lower as 10 on concentration saves and Intelligence and Wisdom checks|6 Cosmic Omen: after a long rest, roll a die; even gives allies +1d6, odd gives enemies -1d6, as a reaction, proficiency bonus times per long rest|10 Twinkling Constellations: Starry Form dice rise to 2d8, the Dragon gives flying, and you can switch forms each turn|14 Full of Stars: in Starry Form you resist bludgeoning, piercing and slashing damage"},
+{n:"Circle of Wildfire",b:"T",sk:"prep",sp:"2:Burning Hands,Cure Wounds;3:Flaming Sphere,Scorching Ray;5:Plant Growth,Revivify;7:Aura of Life,Fire Shield;9:Flame Strike,Mass Cure Wounds",f:"2 Circle Spells: always prepared, listed under Spells|2 Summon Wildfire Spirit: spend a Wild Shape use to summon a fiery spirit companion for an hour; it can teleport you and allies|6 Enhanced Bond: your fire and healing spells add 1d8 when the spirit is summoned, and you can cast spells from its space|10 Cauterizing Flames: when a creature dies near you or your spirit, leave a flame that heals or burns, proficiency bonus times per long rest|14 Blazing Revival: when you drop to 0 hit points, your spirit can sacrifice itself to bring you back to half your hit points"}]},
+Fighter:{lv:3,t:"Martial Archetype",list:[
+{n:"Champion",b:"P",f:"3 Improved Critical: your weapon attacks score a critical hit on a roll of 19 or 20|7 Remarkable Athlete: add half your proficiency bonus to Strength, Dexterity and Constitution checks you aren't proficient in, and running long jumps go further|10 Additional Fighting Style: pick a second fighting style|15 Superior Critical: your weapon attacks score a critical hit on a roll of 18 to 20|18 Survivor: at the start of each turn, if you're under half hit points but above 0, heal 5 + Constitution modifier"},
+{n:"Battle Master",b:"P",f:"3 Combat Superiority: four superiority dice (d8) and three maneuvers, like Trip Attack, Riposte or Precision Attack; dice come back on a short or long rest|3 Student of War: proficiency with one artisan's tool|7 Know Your Enemy: study a creature for a minute to learn how it compares to you|7 Combat Superiority: one more superiority die and two more maneuvers|10 Improved Combat Superiority: superiority dice become d10; two more maneuvers|15 Relentless: if you roll initiative with no superiority dice, you get one back|15 Combat Superiority: one more die and two more maneuvers|18 Improved Combat Superiority: superiority dice become d12"},
+{n:"Eldritch Knight",b:"P",f:"3 Spellcasting: Intelligence-based wizard spells, mostly abjuration and evocation; this page doesn't track Eldritch Knight slots, so list your spells under Other spells|3 Weapon Bond: bond with up to two weapons; you can't be disarmed of them and can summon one to your hand as a bonus action|7 War Magic: when you cast a cantrip with your action, make one weapon attack as a bonus action|10 Eldritch Strike: a creature you hit has disadvantage on its next save against your spell|15 Arcane Charge: when you Action Surge, teleport 30 feet|18 Improved War Magic: when you cast a spell with your action, make one weapon attack as a bonus action"},
+{n:"Arcane Archer",b:"X",f:"3 Arcane Archer Lore: the Prestidigitation or Druidcraft cantrip, and Arcana or Nature|3 Arcane Shot: learn two magical arrow effects, like Banishing or Seeking Arrow; use one on a hit twice per short or long rest|7 Magic Arrow: your arrows count as magical|7 Curving Shot: when you miss with a magic arrow, use a bonus action to reroll against another target|15 Ever-Ready Shot: if you roll initiative with no Arcane Shot uses, you get one back|18 Improved Shots: Arcane Shot damage increases"},
+{n:"Cavalier",b:"X",f:"3 Bonus Proficiency: one of Animal Handling, History, Insight, Performance or Persuasion, or a language|3 Born to the Saddle: advantage on saves to stay mounted, and mounting costs only 5 feet|3 Unwavering Mark: a creature you hit is marked; if it attacks someone else, it has disadvantage and you can make a bonus action attack against it|7 Warding Maneuver: use your reaction to add 1d8 to an ally's AC against an attack and give them resistance if hit|10 Hold the Line: creatures provoke opportunity attacks by moving within your reach, and a hit stops them|15 Ferocious Charger: after moving 10 feet in a line, a hit can knock the target prone|18 Vigilant Defender: one opportunity attack reaction on every other creature's turn"},
+{n:"Samurai",b:"X",f:"3 Bonus Proficiency: one of History, Insight, Performance or Persuasion, or a language|3 Fighting Spirit: bonus action: advantage on weapon attacks this turn and 5 temporary hit points (more at higher levels), three times per long rest|7 Elegant Courtier: add Wisdom to Persuasion checks, and gain a Wisdom, Intelligence or Charisma save proficiency|10 Tireless Spirit: if you roll initiative with no Fighting Spirit uses, you get one back|15 Rapid Strike: give up advantage on one attack to make an extra attack|18 Strength before Death: when you drop to 0 hit points, take an extra turn first, once per long rest"},
+{n:"Psi Warrior",b:"T",f:"3 Psionic Power: psionic energy dice (d6, twice your proficiency bonus). Protective Field: reduce damage to someone nearby. Psionic Strike: add a die + Intelligence force damage to a hit. Telekinetic Movement: move an object or creature 30 feet|7 Telekinetic Adept: Psi-Powered Leap gives you flying for a turn, and Telekinetic Thrust can knock a creature prone or push it|10 Guarded Mind: resistance to psychic damage, and spend a die to end being charmed or frightened|15 Bulwark of Force: give half cover to several creatures for a minute|18 Telekinetic Master: cast Telekinesis, and make a weapon attack each turn while concentrating on it"},
+{n:"Rune Knight",b:"T",f:"3 Bonus Proficiencies: smith's tools, and you speak Giant|3 Rune Carver: learn two giant runes to inscribe on gear, each with a passive benefit and a once-per-rest power|3 Giant's Might: bonus action: grow Large for a minute, with advantage on Strength checks and saves, and 1d6 extra damage once per turn, proficiency bonus times per long rest|7 Runic Shield: use your reaction to make an attacker reroll against an ally|10 Great Stature: grow a few inches, and Giant's Might damage becomes 1d8|15 Master of Runes: use each rune's power twice per rest|18 Runic Juggernaut: Giant's Might damage becomes 1d10, and you can grow Huge"}]},
+Monk:{lv:3,t:"Monastic Tradition",list:[
+{n:"Way of the Open Hand",b:"P",f:"3 Open Hand Technique: when you hit with Flurry of Blows, knock the target prone, push it 15 feet, or stop its reactions|6 Wholeness of Body: as an action, heal three times your monk level, once per long rest|11 Tranquility: after a long rest you have the effect of a Sanctuary spell until you attack|17 Quivering Palm: spend 3 ki on a hit to set up deadly vibrations; later, the target makes a Constitution save or drops to 0 hit points (10d10 necrotic on a success)"},
+{n:"Way of Shadow",b:"P",f:"3 Shadow Arts: spend 2 ki to cast Darkness, Darkvision, Pass without Trace or Silence, and you know Minor Illusion|6 Shadow Step: in dim light or darkness, teleport 60 feet to another shadow as a bonus action, with advantage on your next melee attack|11 Cloak of Shadows: become invisible in dim light or darkness|17 Opportunist: when a creature near you is hit by someone else, use your reaction to attack it"},
+{n:"Way of the Four Elements",b:"P",f:"3 Disciple of the Elements: spend ki on elemental disciplines, like Fangs of the Fire Snake or Water Whip; you learn more at levels 6, 11 and 17"},
+{n:"Way of the Drunken Master",b:"X",f:"3 Bonus Proficiencies: Performance and brewer's supplies|3 Drunken Technique: Flurry of Blows also gives you Disengage and 10 feet more speed|6 Tipsy Sway: stand up for 5 feet of movement, and redirect a missed attack to another creature|11 Drunkard's Luck: spend 2 ki to cancel disadvantage on a roll|17 Intoxicated Frenzy: Flurry of Blows can make up to three extra attacks against different creatures"},
+{n:"Way of the Kensei",b:"X",f:"3 Path of the Kensei: choose kensei weapons; Agile Parry gives +2 AC after an unarmed strike, and Kensei's Shot adds 1d4 to ranged damage|6 One with the Blade: your kensei weapons count as magical; spend ki to add damage|11 Sharpen the Blade: spend ki to give a kensei weapon up to +3|17 Unerring Accuracy: reroll a missed monk weapon attack once per turn"},
+{n:"Way of the Sun Soul",b:"X",f:"3 Radiant Sun Bolt: a ranged spell attack dealing radiant damage using your Martial Arts die|6 Searing Arc Strike: after an attack, spend 2 ki to cast Burning Hands|11 Searing Sunburst: an exploding orb of light, 2d6 radiant in a 20 foot radius|17 Sun Shield: shed light, and deal radiant damage to creatures that hit you in melee"},
+{n:"Way of Mercy",b:"T",f:"3 Implements of Mercy: Insight, Medicine and the herbalism kit|3 Hand of Healing: spend 1 ki to heal a Martial Arts die + Wisdom|3 Hand of Harm: once per turn, spend 1 ki on an unarmed hit for extra necrotic damage|6 Physician's Touch: Hand of Healing also ends a disease or condition, and Hand of Harm poisons|11 Flurry of Healing and Harm: replace Flurry strikes with free healing, and use Hand of Harm without ki|17 Hand of Ultimate Mercy: spend 5 ki to bring back a creature that died in the last day"},
+{n:"Way of the Astral Self",b:"T",f:"3 Arms of the Astral Self: spend 1 ki to summon spectral arms for 10 minutes; attack with Wisdom, with 10 feet of reach|6 Visage of the Astral Self: spend 1 ki to summon a spectral face with see-in-darkness and other benefits|11 Body of the Astral Self: with arms and visage summoned, deflect damage and add extra damage once per turn|17 Awakened Astral Self: spend 5 ki to summon your full astral self: +2 AC and an extra attack"}]},
+Paladin:{lv:3,t:"Sacred Oath",list:[
+{n:"Oath of Devotion",b:"P",sk:"prep",sp:"3:Protection from Evil and Good,Sanctuary;5:Lesser Restoration,Zone of Truth;9:Beacon of Hope,Dispel Magic;13:Freedom of Movement,Guardian of Faith;17:Commune,Flame Strike",f:"3 Channel Divinity, Sacred Weapon: for a minute, add your Charisma modifier to attacks with one weapon, and it glows|3 Channel Divinity, Turn the Unholy: fiends and undead within 30 feet are turned for a minute (Wisdom save)|7 Aura of Devotion: you and allies within 10 feet can't be charmed (30 feet at level 18)|15 Purity of Spirit: you're always under Protection from Evil and Good|20 Holy Nimbus: radiate sunlight that burns enemies for 10 radiant damage each turn, once per long rest"},
+{n:"Oath of the Ancients",b:"P",sk:"prep",sp:"3:Ensnaring Strike,Speak with Animals;5:Misty Step,Moonbeam;9:Plant Growth,Protection from Energy;13:Ice Storm,Stoneskin;17:Commune with Nature,Tree Stride",f:"3 Channel Divinity, Nature's Wrath: spectral vines restrain a creature (Strength or Dexterity save)|3 Channel Divinity, Turn the Faithless: fey and fiends within 30 feet are turned (Wisdom save)|7 Aura of Warding: you and allies within 10 feet resist damage from spells|15 Undying Sentinel: when you drop to 0 hit points, drop to 1 instead, once per long rest; you also don't age|20 Elder Champion: become a force of nature for a minute, healing 10 a turn"},
+{n:"Oath of Vengeance",b:"P",sk:"prep",sp:"3:Bane,Hunter's Mark;5:Hold Person,Misty Step;9:Haste,Protection from Energy;13:Banishment,Dimension Door;17:Hold Monster,Scrying",f:"3 Channel Divinity, Abjure Enemy: frighten a creature and stop it moving (Wisdom save)|3 Channel Divinity, Vow of Enmity: advantage on attacks against one creature for a minute|7 Relentless Avenger: after an opportunity attack hits, move half your speed without provoking|15 Soul of Vengeance: when the target of your Vow attacks, use your reaction to attack it|20 Avenging Angel: grow wings and a frightening aura for an hour, once per long rest"},
+{n:"Oath of Conquest",b:"X",sk:"prep",sp:"3:Armor of Agathys,Command;5:Hold Person,Spiritual Weapon;9:Bestow Curse,Fear;13:Dominate Beast,Stoneskin;17:Cloudkill,Dominate Person",f:"3 Channel Divinity, Conquering Presence: creatures of your choice within 30 feet are frightened for a minute (Wisdom save)|3 Channel Divinity, Guided Strike: add +10 to one attack roll|7 Aura of Conquest: frightened enemies within 10 feet can't move and take psychic damage|15 Scornful Rebuke: creatures that hit you take psychic damage equal to your Charisma modifier|20 Invincible Conqueror: resistance to all damage and an extra attack for a minute, once per long rest"},
+{n:"Oath of Redemption",b:"X",sk:"prep",sp:"3:Sanctuary,Sleep;5:Calm Emotions,Hold Person;9:Counterspell,Hypnotic Pattern;13:Otiluke's Resilient Sphere,Stoneskin;17:Hold Monster,Wall of Force",f:"3 Channel Divinity, Emissary of Peace: +5 to Persuasion checks for 10 minutes|3 Channel Divinity, Rebuke the Violent: when someone deals damage to another creature, use your reaction to hurt them by the same amount (Wisdom save for half)|7 Aura of the Guardian: use your reaction to take damage instead of an ally within 10 feet|15 Protective Spirit: at the end of your turn, if you're under half hit points, heal 1d6 + half your paladin level|20 Emissary of Redemption: resistance to all damage from creatures, and they take radiant damage when they hurt you"},
+{n:"Oath of Glory",b:"T",sk:"prep",sp:"3:Guiding Bolt,Heroism;5:Enhance Ability,Magic Weapon;9:Haste,Protection from Energy;13:Compulsion,Freedom of Movement;17:Commune,Flame Strike",f:"3 Channel Divinity, Peerless Athlete: advantage on Athletics and Acrobatics checks and carry more for 10 minutes|3 Channel Divinity, Inspiring Smite: after a Divine Smite, share 2d8 + paladin level temporary hit points among creatures nearby|7 Aura of Alacrity: your speed rises by 10 feet, and allies starting near you get 10 feet more|15 Glorious Defense: use your reaction to add Charisma to an ally's AC, and attack back if it misses|20 Living Legend: advantage on Charisma checks and reroll saves for a minute, once per long rest"},
+{n:"Oath of the Watchers",b:"T",sk:"prep",sp:"3:Alarm,Detect Magic;5:Moonbeam,See Invisibility;9:Counterspell,Nondetection;13:Aura of Purity,Banishment;17:Hold Monster,Scrying",f:"3 Channel Divinity, Watcher's Will: give yourself and allies advantage on Intelligence, Wisdom and Charisma saves for a minute|3 Channel Divinity, Abjure the Extraplanar: aberrations, celestials, elementals, fey and fiends are turned (Wisdom save)|7 Aura of the Sentinel: you and allies within 10 feet add your proficiency bonus to initiative|15 Vigilant Rebuke: when you or an ally succeeds on a mental save, deal force damage to the creature that caused it|20 Mortal Bulwark: truesight, advantage on attacks against extraplanar creatures, and banishing on a hit, once per long rest"}]},
+Ranger:{lv:3,t:"Ranger Archetype",list:[
+{n:"Hunter",b:"P",f:"3 Hunter's Prey: pick one. Colossus Slayer: once per turn, 1d8 extra damage to a creature below its maximum hit points. Giant Killer: use your reaction to attack a Large creature that attacks you. Horde Breaker: once per turn, attack a second creature next to your target|7 Defensive Tactics: pick one: Escape the Horde, Multiattack Defense, or Steel Will|11 Multiattack: Volley or Whirlwind Attack, attacking every creature in an area|15 Superior Hunter's Defense: pick one: Evasion, Stand Against the Tide, or Uncanny Dodge"},
+{n:"Beast Master",b:"P",f:"3 Ranger's Companion: a beast companion of challenge rating 1/4 or lower that fights at your command (Tasha's adds Primal Companion as an option)|7 Exceptional Training: your companion can Dash, Disengage or Help as a bonus action, and its attacks are magical|11 Bestial Fury: your companion attacks twice when you command it|15 Share Spells: spells you cast on yourself also affect your companion"},
+{n:"Gloom Stalker",b:"X",sk:"known",x:{init:"wis"},sp:"3:Disguise Self;5:Rope Trick;9:Fear;13:Greater Invisibility;17:Seeming",f:"3 Gloom Stalker Magic: extra spells, known for free, listed under Spells|3 Dread Ambusher: add Wisdom to initiative (done for you); on your first turn of combat, your speed rises by 10 feet and you get one extra attack dealing 1d8 more damage|3 Umbral Sight: darkvision 60 feet (or 30 more), and creatures relying on darkvision can't see you in darkness|7 Iron Mind: proficiency in Wisdom saves (or Intelligence or Charisma if you already have it)|11 Stalker's Flurry: once per turn, when you miss with a weapon attack, attack again|15 Shadowy Dodge: when attacked without advantage, use your reaction to give the attacker disadvantage"},
+{n:"Horizon Walker",b:"X",sk:"known",sp:"3:Protection from Evil and Good;5:Misty Step;9:Haste;13:Banishment;17:Teleportation Circle",f:"3 Horizon Walker Magic: extra spells, known for free, listed under Spells|3 Detect Portal: sense the nearest planar portal within a mile, once per short rest|3 Planar Warrior: bonus action: your next hit on a creature deals force damage and 1d8 more (2d8 at level 11)|7 Ethereal Step: step into the Ethereal Plane as a bonus action for a turn, once per short rest|11 Distant Strike: teleport 10 feet before each attack, and attack a third creature if you hit two others|15 Spectral Defense: use your reaction to resist damage from an attack"},
+{n:"Monster Slayer",b:"X",sk:"known",sp:"3:Protection from Evil and Good;5:Zone of Truth;9:Magic Circle;13:Banishment;17:Hold Monster",f:"3 Monster Slayer Magic: extra spells, known for free, listed under Spells|3 Hunter's Sense: learn a creature's immunities, resistances and vulnerabilities, Wisdom modifier times per long rest|3 Slayer's Prey: bonus action: mark a creature; your first hit on it each turn deals 1d6 more|7 Supernatural Defense: add 1d6 to saves and grapple escapes against your Slayer's Prey|11 Magic-User's Nemesis: use your reaction to make a creature's spell or teleport fail (Wisdom save)|15 Slayer's Counter: when your prey forces you to save, attack it with your reaction, and succeed automatically if you hit"},
+{n:"Fey Wanderer",b:"T",sk:"known",sp:"3:Charm Person;5:Misty Step;9:Dispel Magic;13:Dimension Door;17:Mislead",f:"3 Fey Wanderer Magic: extra spells, known for free, listed under Spells|3 Dreadful Strikes: once per turn, a weapon hit deals 1d4 extra psychic damage (1d6 at level 11)|3 Otherworldly Glamour: add your Wisdom modifier to Charisma checks, and gain Deception, Performance or Persuasion|7 Beguiling Twist: advantage on saves against charm and fear, and redirect a resisted effect to frighten or charm another creature|11 Fey Reinforcements: cast Summon Fey without material components, once per long rest without a slot|15 Misty Wanderer: cast Misty Step free and bring an ally, Wisdom modifier times per long rest"},
+{n:"Swarmkeeper",b:"T",sk:"known",sp:"3:Mage Hand,Faerie Fire;5:Web;9:Gaseous Form;13:Arcane Eye;17:Insect Plague",f:"3 Swarmkeeper Magic: extra spells, known for free, listed under Spells|3 Gathered Swarm: once per turn after a hit, your swarm deals 1d6 piercing, pushes the target 15 feet, or moves you 5 feet|7 Writhing Tide: bonus action: your swarm lifts you to fly 10 feet for a minute, proficiency bonus times per long rest|11 Mighty Swarm: Gathered Swarm damage becomes 1d8, pushes knock prone, and moving gives half cover|15 Swarming Dispersal: when you take damage, use your reaction to gain resistance and teleport 30 feet"}]},
+Rogue:{lv:3,t:"Roguish Archetype",list:[
+{n:"Thief",b:"P",f:"3 Fast Hands: use Cunning Action to make Sleight of Hand checks, use thieves' tools, or Use an Object|3 Second-Story Work: climbing costs no extra movement, and running jumps go further|9 Supreme Sneak: advantage on Stealth if you move no more than half your speed|13 Use Magic Device: ignore class, race and level requirements on magic items|17 Thief's Reflexes: take two turns in the first round of combat"},
+{n:"Assassin",b:"P",f:"3 Bonus Proficiencies: disguise kit and poisoner's kit|3 Assassinate: advantage on attacks against creatures that haven't acted yet, and hits on surprised creatures are critical hits|9 Infiltration Expertise: build a false identity over a week|13 Impostor: mimic another person's speech and behavior|17 Death Strike: when you hit a surprised creature, it makes a Constitution save or takes double damage"},
+{n:"Arcane Trickster",b:"P",f:"3 Spellcasting: Intelligence-based wizard spells, mostly enchantment and illusion; this page doesn't track Arcane Trickster slots, so list your spells under Other spells|3 Mage Hand Legerdemain: your invisible Mage Hand can pick locks and pockets, controlled with a bonus action|9 Magical Ambush: when you cast a spell while hidden, the target has disadvantage on its save|13 Versatile Trickster: use your Mage Hand to give yourself advantage on attacks|17 Spell Thief: when a creature casts a spell at you, steal the knowledge of it for 8 hours"},
+{n:"Inquisitive",b:"X",f:"3 Ear for Deceit: on Insight checks to spot lies, treat a d20 of 7 or lower as 8|3 Eye for Detail: bonus action to make a Perception or Investigation check|3 Insightful Fighting: bonus action: Insight against a creature's Deception; success lets you Sneak Attack it without advantage for a minute|9 Steady Eye: advantage on Perception and Investigation if you move no more than half your speed|13 Unerring Eye: sense illusions and shapechangers within 30 feet|17 Eye for Weakness: Sneak Attack deals 3d6 more against your Insightful Fighting target"},
+{n:"Mastermind",b:"X",f:"3 Master of Intrigue: disguise kit, forgery kit, a gaming set, two languages, and mimicking speech|3 Master of Tactics: take the Help action as a bonus action, at up to 30 feet|9 Insightful Manipulator: study a creature for a minute to compare its mental stats with yours|13 Misdirection: when attacked, use your reaction to redirect the attack to a creature giving you cover|17 Soul of Deceit: your thoughts can't be read, and magic can't make you tell the truth"},
+{n:"Scout",b:"X",f:"3 Skirmisher: when an enemy ends its turn within 5 feet, use your reaction to move half your speed without provoking|3 Survivalist: proficiency and expertise in Nature and Survival|9 Superior Mobility: walking, climbing and swimming speeds rise by 10 feet|13 Ambush Master: advantage on initiative, and the first creature you hit in the first round gives everyone advantage against it|17 Sudden Strike: an extra attack as a bonus action, which can Sneak Attack a different creature"},
+{n:"Swashbuckler",b:"X",f:"3 Fancy Footwork: a creature you attack in melee can't make opportunity attacks against you this turn|3 Rakish Audacity: add Charisma to initiative, and Sneak Attack a creature that's alone with you without needing advantage|9 Panache: Persuasion against a creature's Insight to charm it, or make an enemy fixate on you|13 Elegant Maneuver: bonus action for advantage on an Acrobatics or Athletics check|17 Master Duelist: reroll a miss with advantage, once per short rest"},
+{n:"Phantom",b:"T",f:"3 Whispers of the Dead: after a rest, gain proficiency in a skill or tool|3 Wails from the Grave: after Sneak Attack, deal half the Sneak Attack dice as necrotic to another creature, proficiency bonus times per long rest|9 Tokens of the Departed: catch soul trinkets when creatures die; they give advantage on saves and power Wails|13 Ghost Walk: become spectral for 10 minutes, flying and passing through objects|17 Death's Friend: Wails also hits the original target, and you always have a soul trinket after a rest"},
+{n:"Soulknife",b:"T",f:"3 Psionic Power: psionic energy dice (d6, twice your proficiency bonus); add a die to failed checks or talk telepathically|3 Psychic Blades: manifest a blade of psychic energy (1d6 psychic), with a bonus action second blade (1d4)|9 Soul Blades: spend a die to help a missed blade attack hit, or teleport by throwing a blade|13 Psychic Veil: become invisible for an hour, once per long rest|17 Rend Mind: a Sneak Attack with your blade can stun the target (Wisdom save), once per long rest"}]},
+Sorcerer:{lv:1,t:"Sorcerous Origin",list:[
+{n:"Draconic Bloodline",b:"P",x:{hp:1,ac13:1},f:"1 Dragon Ancestor: choose a dragon type, which sets your damage type; you speak Draconic and double your proficiency on Charisma checks with dragons|1 Draconic Resilience: one extra hit point per sorcerer level, and without armor your AC is 13 + Dexterity (both done for you)|6 Elemental Affinity: add Charisma to damage from spells of your dragon's damage type, and spend 1 sorcery point to resist that type for an hour|14 Dragon Wings: sprout wings as a bonus action and fly at your walking speed|18 Draconic Presence: spend 5 sorcery points to charm or frighten creatures within 60 feet for a minute"},
+{n:"Wild Magic",b:"P",f:"1 Wild Magic Surge: when you cast a sorcerer spell of 1st level or higher, your DM can have you roll a d20; on a 1, roll on the Wild Magic Surge table for a random effect|1 Tides of Chaos: gain advantage on one roll, once per long rest; your DM can make you surge to get it back|6 Bend Luck: spend 2 sorcery points and your reaction to add or subtract 1d4 from someone's roll|14 Controlled Chaos: roll twice on the Wild Magic Surge table and pick|18 Spell Bombardment: when you roll the maximum on a damage die, roll it again and add it, once per turn"},
+{n:"Divine Soul",b:"X",f:"1 Divine Magic: you can learn cleric spells as sorcerer spells (this page only lists sorcerer spells, so put cleric picks under Other spells), and you get one bonus spell based on your affinity: Cure Wounds (good), Inflict Wounds (evil), Bless (law), Bane (chaos) or Protection from Evil and Good (neutral)|1 Favored by the Gods: when you fail a save or miss an attack, add 2d4, once per short or long rest|6 Empowered Healing: spend 1 sorcery point to reroll healing dice for you or an ally|14 Otherworldly Wings: sprout wings as a bonus action and fly 30 feet|18 Unearthly Recovery: when below half hit points, heal half your maximum as a bonus action, once per long rest"},
+{n:"Shadow Magic",b:"X",f:"1 Eyes of the Dark: darkvision 120 feet, and at level 3 cast Darkness with 2 sorcery points and see through it|1 Strength of the Grave: when damage drops you to 0 hit points, make a Charisma save to drop to 1 instead, once per long rest|6 Hound of Ill Omen: spend 3 sorcery points to summon a shadowy hound that hunts a creature and gives it disadvantage on saves against your spells|14 Shadow Walk: in dim light or darkness, teleport 120 feet as a bonus action|18 Umbral Form: spend 6 sorcery points to become a shadow for a minute, resisting most damage and passing through objects"},
+{n:"Storm Sorcery",b:"X",f:"1 Wind Speaker: you speak Primordial and its dialects|1 Tempestuous Magic: after casting a spell of 1st level or higher, fly 10 feet as a bonus action without provoking|6 Heart of the Storm: resistance to lightning and thunder, and casting those spells deals lightning or thunder damage around you|6 Storm Guide: control light rain or wind around you|14 Storm's Fury: when a creature hits you in melee, use your reaction to deal lightning damage and push it|18 Wind Soul: immune to lightning and thunder, and fly 60 feet, which you can share"},
+{n:"Aberrant Mind",b:"T",sk:"known",sp:"1:Mind Sliver,Arms of Hadar,Dissonant Whispers;3:Calm Emotions,Detect Thoughts;5:Hunger of Hadar,Sending;7:Evard's Black Tentacles,Summon Aberration;9:Rary's Telepathic Bond,Telekinesis",f:"1 Psionic Spells: you know extra spells from your origin, listed under Spells; they don't count against your spells known. When you level up you can swap one for a divination or enchantment spell from the sorcerer, warlock or wizard list|1 Telepathic Speech: bonus action: link minds with a creature within 30 feet for as many minutes as your sorcerer level; you can talk telepathically within miles, as long as you share a language|6 Psionic Sorcery: cast your Psionic Spells by spending sorcery points equal to the spell's level instead of a slot, with no verbal or somatic components|6 Psychic Defenses: resistance to psychic damage, and advantage on saves against being charmed or frightened|14 Revelation in Flesh: spend sorcery points to transform for 10 minutes: see invisible things, fly, breathe and swim underwater, or squeeze through tiny gaps|18 Warping Implosion: teleport 120 feet and pull creatures near where you left, dealing 3d10 force damage, once per long rest or for 5 sorcery points"},
+{n:"Clockwork Soul",b:"T",sk:"known",sp:"1:Alarm,Protection from Evil and Good;3:Aid,Lesser Restoration;5:Dispel Magic,Protection from Energy;7:Freedom of Movement,Summon Construct;9:Greater Restoration,Wall of Force",f:"1 Clockwork Magic: you know extra spells from your origin, listed under Spells; they don't count against your spells known|1 Restore Balance: use your reaction to cancel advantage or disadvantage on a roll within 60 feet, proficiency bonus times per long rest|6 Bastion of Law: spend sorcery points to give a creature a ward of d8s that absorbs damage|14 Trance of Order: for a minute, treat attack, check and save rolls of 9 or lower as 10, once per long rest|18 Clockwork Cavalcade: heal 100 hit points, repair objects and end spells in a 30 foot cube, once per long rest"}]},
+Warlock:{lv:1,t:"Otherworldly Patron",list:[
+{n:"The Archfey",b:"P",sk:"exp",sp:"1:Faerie Fire,Sleep;3:Calm Emotions,Phantasmal Force;5:Blink,Plant Growth;7:Dominate Beast,Greater Invisibility;9:Dominate Person,Seeming",f:"1 Expanded Spell List: extra spells you can choose as warlock spells; they appear in your spell menus|1 Fey Presence: as an action, charm or frighten creatures in a 10 foot cube until the end of your next turn (Wisdom save), once per short rest|6 Misty Escape: when you take damage, use your reaction to turn invisible and teleport 60 feet, once per short rest|10 Beguiling Defenses: immune to being charmed, and turn charm attempts back on the caster|14 Dark Delirium: trap a creature in an illusory realm for a minute, once per short rest"},
+{n:"The Fiend",b:"P",sk:"exp",sp:"1:Burning Hands,Command;3:Blindness/Deafness,Scorching Ray;5:Fireball,Stinking Cloud;7:Fire Shield,Wall of Fire;9:Flame Strike,Hallow",f:"1 Expanded Spell List: extra spells you can choose as warlock spells; they appear in your spell menus|1 Dark One's Blessing: when you drop a hostile creature to 0 hit points, gain temporary hit points equal to Charisma modifier + warlock level|6 Dark One's Own Luck: add 1d10 to an ability check or saving throw, once per short rest|10 Fiendish Resilience: after a rest, choose a damage type to resist|14 Hurl Through Hell: when you hit a creature, send it through the lower planes for 10d10 psychic damage, once per long rest"},
+{n:"The Great Old One",b:"P",sk:"exp",sp:"1:Dissonant Whispers,Tasha's Hideous Laughter;3:Detect Thoughts,Phantasmal Force;5:Clairvoyance,Sending;7:Dominate Beast,Evard's Black Tentacles;9:Dominate Person,Telekinesis",f:"1 Expanded Spell List: extra spells you can choose as warlock spells; they appear in your spell menus|1 Awakened Mind: speak telepathically to any creature within 30 feet that understands a language|6 Entropic Ward: impose disadvantage on an attack against you, and get advantage on your next attack if it misses, once per short rest|10 Thought Shield: your thoughts can't be read, you resist psychic damage, and psychic attackers take the same damage|14 Create Thrall: touch an incapacitated humanoid to charm it permanently"},
+{n:"The Celestial",b:"X",sk:"exp",sp:"1:Light,Sacred Flame,Cure Wounds,Guiding Bolt;3:Flaming Sphere,Lesser Restoration;5:Daylight,Revivify;7:Guardian of Faith,Wall of Fire;9:Flame Strike,Greater Restoration",f:"1 Expanded Spell List: extra spells you can choose as warlock spells; they appear in your spell menus|1 Bonus Cantrips: you know Light and Sacred Flame|1 Healing Light: a pool of d6s (1 + warlock level); as a bonus action, spend up to your Charisma modifier in dice to heal a creature within 60 feet|6 Radiant Soul: resistance to radiant damage, and add Charisma to one radiant or fire damage roll of each spell|10 Celestial Resilience: after a rest, you and up to five allies gain temporary hit points|14 Searing Vengeance: when you'd make a death save, instead stand up with half your hit points and blind enemies near you, once per long rest"},
+{n:"The Hexblade",b:"X",sk:"exp",x:{ar:"MS",mart:1},sp:"1:Shield,Wrathful Smite;3:Blur,Branding Smite;5:Blink,Elemental Weapon;7:Phantasmal Killer,Staggering Smite;9:Banishing Smite,Cone of Cold",f:"1 Expanded Spell List: extra spells you can choose as warlock spells; they appear in your spell menus|1 Hexblade's Curse: bonus action: curse a creature for a minute; add your proficiency bonus to damage against it, crit on 19 or 20, and heal when it dies, once per short rest|1 Hex Warrior: medium armor, shields and martial weapons; one weapon you touch can use Charisma for attack and damage rolls|6 Accursed Specter: when you kill a humanoid, raise its spirit as a specter that serves you until your next long rest|10 Armor of Hexes: when your cursed target hits you, roll a d6; on 4 or higher, it misses|14 Master of Hexes: when your cursed target dies, move the curse to another creature"},
+{n:"The Fathomless",b:"T",sk:"exp",sp:"1:Create or Destroy Water,Thunderwave;3:Gust of Wind,Silence;5:Lightning Bolt,Sleet Storm;7:Control Water,Summon Elemental;9:Bigby's Hand,Cone of Cold",f:"1 Expanded Spell List: extra spells you can choose as warlock spells; they appear in your spell menus|1 Tentacle of the Deeps: bonus action: summon a spectral tentacle that deals 1d8 cold damage and slows a creature, proficiency bonus times per long rest|1 Gift of the Sea: swimming speed 40 feet, and you can breathe underwater|6 Oceanic Soul: resistance to cold damage, and talk with any creature while both of you are underwater|6 Guardian Coil: your tentacle can reduce damage to someone near it|10 Grasping Tentacles: cast Evard's Black Tentacles free once per long rest, and you can't lose concentration on it from damage|14 Fathomless Plunge: teleport yourself and up to five creatures to water within a mile, once per short rest"},
+{n:"The Genie",b:"T",sk:"exp",sp:"1:Detect Evil and Good;3:Phantasmal Force;5:Create Food and Water;7:Phantasmal Killer;9:Creation",f:"1 Expanded Spell List: extra spells you can choose as warlock spells; your genie kind (dao, djinni, efreeti or marid) adds more, which go under Other spells|1 Genie's Vessel: a tiny object that's your spellcasting focus|1 Bottled Respite: as an action, vanish into your vessel to rest|1 Genie's Wrath: once per turn, a hit deals extra damage equal to your proficiency bonus, of your genie's type|6 Elemental Gift: resistance to your genie's damage type, and fly 30 feet for 10 minutes, proficiency bonus times per long rest|10 Sanctuary Vessel: bring up to five creatures into your vessel, and resting there heals more|14 Limited Wish: ask your patron to cast any spell of 6th level or lower that takes an action, once every 1d4 long rests"}]},
+Wizard:{lv:2,t:"Arcane Tradition",list:[
+{n:"School of Abjuration",b:"P",f:"2 Abjuration Savant: copying abjuration spells costs half the gold and time|2 Arcane Ward: when you cast an abjuration spell, make a ward that absorbs damage (twice your wizard level + Intelligence); casting more abjuration spells recharges it|6 Projected Ward: use your reaction to have your ward absorb damage for a creature within 30 feet|10 Improved Abjuration: add your proficiency bonus to ability checks made as part of abjuration spells, like Counterspell and Dispel Magic|14 Spell Resistance: advantage on saves against spells, and resistance to spell damage"},
+{n:"School of Conjuration",b:"P",f:"2 Conjuration Savant: copying conjuration spells costs half the gold and time|2 Minor Conjuration: as an action, conjure a small nonmagical object for an hour|6 Benign Transposition: teleport 30 feet, or swap places with a willing creature, once per long rest or after casting a conjuration spell|10 Focused Conjuration: damage can't break your concentration on conjuration spells|14 Durable Summons: creatures you summon gain 30 temporary hit points"},
+{n:"School of Divination",b:"P",f:"2 Divination Savant: copying divination spells costs half the gold and time|2 Portent: after a long rest, roll two d20s and write them down; you can replace any attack, check or save made by you or a creature you can see with one of those rolls (three dice at level 14)|6 Expert Divination: casting a divination spell of 2nd level or higher restores a lower level slot|10 The Third Eye: as an action, gain darkvision, see into the Ethereal Plane, read any language, or see invisible things|14 Greater Portent: roll three d20s for Portent"},
+{n:"School of Enchantment",b:"P",f:"2 Enchantment Savant: copying enchantment spells costs half the gold and time|2 Hypnotic Gaze: as an action, charm a creature within 5 feet so it's incapacitated (Wisdom save), and keep it going each turn|6 Instinctive Charm: use your reaction to redirect an attack on you to another creature (Wisdom save)|10 Split Enchantment: single-target enchantment spells can target a second creature|14 Alter Memories: make a creature you charmed forget it was charmed"},
+{n:"School of Evocation",b:"P",f:"2 Evocation Savant: copying evocation spells costs half the gold and time|2 Sculpt Spells: when you cast an evocation spell, protect some creatures so they take no damage on a successful save and half on a failure|6 Potent Cantrip: creatures that succeed on a save against your cantrip still take half damage|10 Empowered Evocation: add your Intelligence modifier to one damage roll of wizard evocation spells|14 Overchannel: deal maximum damage with a spell of 5th level or lower; later uses hurt you"},
+{n:"School of Illusion",b:"P",f:"2 Illusion Savant: copying illusion spells costs half the gold and time|2 Improved Minor Illusion: you know Minor Illusion, and it can make a sound and an image together|6 Malleable Illusions: change your lasting illusions as an action|10 Illusory Self: use your reaction to make an attack miss you automatically, once per short rest|14 Illusory Reality: make one object in your illusion real for a minute"},
+{n:"School of Necromancy",b:"P",f:"2 Necromancy Savant: copying necromancy spells costs half the gold and time|2 Grim Harvest: once per turn, when your spell kills a creature, heal twice the spell's level (three times for necromancy)|6 Undead Thralls: Animate Dead makes an extra creature, and your undead get extra hit points and damage|10 Inured to Undeath: resistance to necrotic damage, and your hit point maximum can't be reduced|14 Command Undead: take control of an undead creature (Charisma save)"},
+{n:"School of Transmutation",b:"P",f:"2 Transmutation Savant: copying transmutation spells costs half the gold and time|2 Minor Alchemy: turn wood, stone, iron, copper or silver into another of those for an hour|6 Transmuter's Stone: make a stone that gives darkvision, speed, a save proficiency, or a resistance|10 Shapechanger: cast Polymorph on yourself without a slot, once per short rest|14 Master Transmuter: destroy your stone to transform an object, cure someone, restore life, or restore youth"},
+{n:"Bladesinging",b:"T",x:{ar:"L",wp:"one one-handed melee weapon of your choice"},f:"2 Training in War and Song: light armor, one one-handed melee weapon of your choice, and Performance|2 Bladesong: bonus action: for a minute, add Intelligence to your AC (not in medium or heavy armor or with a shield), +10 speed, advantage on Acrobatics, and Intelligence to concentration saves, proficiency bonus times per long rest|6 Extra Attack: attack twice when you take the Attack action, and you can replace one attack with a cantrip|10 Song of Defense: while in Bladesong, use your reaction and a spell slot to reduce damage by five times the slot's level|14 Song of Victory: while in Bladesong, add Intelligence to melee weapon damage"},
+{n:"War Magic",b:"X",x:{init:"int"},f:"2 Arcane Deflection: when hit or failing a save, use your reaction for +2 AC or +4 to the save; you can only cast cantrips until your next turn|2 Tactical Wit: add Intelligence to initiative (done for you)|6 Power Surge: store power surges when you counter or dispel spells, and spend one to add half your wizard level as force damage|10 Durable Magic: while concentrating on a spell, +2 AC and +2 to all saves|14 Deflecting Shroud: when you use Arcane Deflection, deal force damage to up to three creatures within 60 feet"},
+{n:"Order of Scribes",b:"T",f:"2 Wizardly Quill: a magic quill that copies spells into your book in 2 minutes per level, with no ink|2 Awakened Spellbook: your spellbook is your focus; once per long rest, cast a ritual spell at normal speed, and change a spell's damage type to that of another spell in your book|6 Manifest Mind: summon a spectral mind from your book that sees and casts your spells from up to 300 feet away|10 Master Scrivener: after a long rest, make a scroll of a 1st or 2nd level spell that you cast one level higher|14 One with the Word: advantage on Arcana checks, and when you take damage, use your reaction to have your book absorb it by losing spells"}]}
+};
+const SUB_PLACE=/^(Bard College|Divine Domain|Druid Circle|Martial Archetype|Monastic Tradition|Sacred Oath|Ranger Archetype|Roguish Archetype|Sorcerous Origin|Otherworldly Patron|Arcane Tradition|Primal Path)$|feature$/;
+const subObj=(cn,n)=>SUBC[cn]&&SUBC[cn].list.find(s=>s.n===n);
+const subFeats=(s,lvl)=>s?s.f.split('|').map(x=>{const m=x.match(/^(\d+) ([^:]+)(?:: (.*))?$/);return {l:+m[1],n:m[2],d:m[3]||''}}).filter(x=>x.l<=lvl):[];
+const subSpells=(s,lvl)=>s&&s.sp?s.sp.split(';').flatMap(g=>{const[l,list]=g.split(':');return +l<=lvl?list.split(','):[]}):[];
+const fuzzy=(a,b)=>{a=a.toLowerCase().replace(/[^a-z]/g,'');b=b.toLowerCase().replace(/[^a-z]/g,'');const d=Array.from({length:a.length+1},(x,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+const subGuess=(cn,txt)=>{if(!txt||!SUBC[cn])return null;let best=null,bd=99;for(const s of SUBC[cn].list){const short=s.n.replace(/^(Path|College|Circle|Way|Oath|School|Order) of (the )?|^The | Domain$| Bloodline$| Sorcery$| Magic$/g,'');const d=Math.min(fuzzy(txt,s.n),fuzzy(txt,short));if(d<bd){bd=d;best=s.n}}return bd<=Math.max(2,Math.floor(txt.replace(/\s/g,'').length/4))?best:null};
+
+const CANT={Bard:[2,3,4],Cleric:[3,4,5],Druid:[2,3,4],Sorcerer:[4,5,6],Warlock:[2,3,4],Wizard:[3,4,5]};
+const KNOWN={Bard:[4,5,6,7,8,9,10,11,12,14,15,15,16,18,19,19,20,22,22,22],Sorcerer:[2,3,4,5,6,7,8,9,10,11,12,12,13,13,14,14,15,15,15,15],Warlock:[2,3,4,5,6,7,8,9,10,10,11,11,12,12,13,13,14,14,15,15],Ranger:[0,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11]};
+const ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th','9th'];
+const PB={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
+const lines=(...p)=>p.filter(Boolean).join('\n');
+const v0=i=>$(i).value.trim();const v=v0;
+const sg=n=>(n>=0?'+':'')+n;
+const say=n=>(n>=0?'plus ':'minus ')+Math.abs(n);
+const opts=(el,list)=>{el.innerHTML=list.map(v=>`<option value="${v}">${v}</option>`).join('')};
+const tagOpts=(el,ok)=>{for(const o of el.options){const t=o.value+(ok(o.value)?'':' (not trained)');if(o.text!==t)o.text=t}};
+
+opts($('race'),Object.keys(RA));opts($('cls'),Object.keys(CL));opts($('bg'),Object.keys(BG));opts($('align'),AL);opts($('armor'),Object.keys(AR));
+for(const w of ['w1','w2','w3'])opts($(w),Object.keys(WP));
+opts($('fx1'),AB.map(a=>a[1]));opts($('fx2'),AB.map(a=>a[1]));
+
+$('abRows').innerHTML=AB.map(([k,n])=>`<div class="ab">
+<label class="base" for="b-${k}">${n} base score</label>
+<div class="big" aria-hidden="true"><b id="fv-${k}">10</b><span id="fm-${k}">+0</span></div>
+<input class="base" type="range" id="b-${k}" min="3" max="20" value="10">
+<label for="o-${k}">${n} bonus from improvements or feats</label>
+<input type="range" id="o-${k}" min="0" max="6" value="0">
+<p class="hint" id="fd-${k}"></p></div>`).join('');
+$('skRows').innerHTML=SK.map(([n,a],i)=>`<div class="sk"><span class="nm" id="skn${i}">${n} (${ABN[a].slice(0,3)})</span><span class="val" id="skv${i}" aria-hidden="true">+0</span>
+<label><input type="checkbox" id="sk${i}" aria-describedby="skn${i}"> <span id="skl${i}">Proficient</span></label>
+<label class="exl"><input type="checkbox" id="ex${i}"> Expertise</label></div>`).join('');
+
+const ids=[...document.querySelectorAll('#f input,#f select,#f textarea')].map(e=>e.id).filter(i=>i&&i!=='out'&&i!=='luSubIn');
+const KEY='dungeon-mapper-v1';
+let pendingSub=null,subSig='',infoSig='',subAr='',subMart=false,subWp=[],spExtra=[];
+let lastKit='',lastGold='',autoSk=new Set(),spPicks={c:[],s:[],a:[],p:[]},spSig='',chPicks={l:[],t:[]},chSig='';
+let D={atk:[],sk:[],slots:[],cant:[],list:[],arcSp:[],arc:[]};
+const KEY2='dungeon-mapper-chars';
+let store={cur:'',chars:{}},luSnap=null,luOld=null,luHP='avg',luRoll=0;const undo=[];
+const newPlay=()=>({hp:null,temp:0,hdUsed:0,slots:[0,0,0,0,0,0,0,0,0],pact:0,arcUsed:[],res:{},ds:[0,0],log:[],recov:false});
+const newId=()=>'c'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+const getState=()=>{const s={};for(const i of ids){const e=$(i);s[i]=e.type==='checkbox'?e.checked:e.value}s._kit=lastKit;s._auto=[...autoSk];s._sp=spPicks;s._ch=chPicks;s._gold=lastGold;return JSON.parse(JSON.stringify(s))};
+const setState=s=>{for(const i of ids){if(!(i in s))continue;const e=$(i);if(e.type==='checkbox')e.checked=s[i];else e.value=s[i]}lastKit=s._kit||'';autoSk=new Set(s._auto||[]);chPicks=s._ch?{l:s._ch.l||[],t:s._ch.t||[]}:{l:[],t:[]};lastGold=s._gold||'';spPicks=s._sp?{c:s._sp.c||[],s:s._sp.s||[],a:s._sp.a||[],p:s._sp.p||[]}:{c:[],s:[],a:[],p:[]};spSig='';chSig='';pendingSub=s.sub||'';subSig=''};
+const persist=()=>{try{localStorage.setItem(KEY2,JSON.stringify(store))}catch(e){}};
+const cur=()=>store.chars[store.cur];
+const save=()=>{if(!cur()||luSnap)return;cur().sheet=getState();persist();labelChars()};
+
+const status=m=>{$('status').textContent='';setTimeout(()=>{$('status').textContent=m},60)};
+const applyScores=vals=>{const c=CL[$('cls').value];const v=[...vals].sort((a,b)=>b-a);c.pri.forEach((k,i)=>{$('b-'+k).value=v[i]});return c.pri.map((k,i)=>`${ABN[k]} ${v[i]}`).join(', ')};
+
+let txt='';
+function compute(){
+  const lvl=+$('level').value,cn=$('cls').value,c=CL[cn],rn=$('race').value,r=RA[rn],bg=BG[$('bg').value];
+  renderSub(cn);
+  const subN=subName(),S=subObj(cn,subN),sc0=SUBC[cn],sLv=sc0?sc0.lv:1,SA=S&&lvl>=sLv?S:null,SX=(SA&&SA.x)||{},sF=subFeats(SA,lvl);
+  subAr=SX.ar||'';subMart=!!SX.mart;subWp=SX.wpn||[];
+  $('subHint').textContent=S?`${S.n}, from ${BOOK[S.b]}.`+(SA?` Its features are listed below and added to your sheet.`:` A ${cn} gains a subclass at level ${sLv}, so its features start then.`):$('sub').value==='__other'?`This page doesn't know that subclass, so add its features under Feats and other features.`:sc0?`A ${cn} chooses a ${sc0.t} at level ${sLv}.`+(lvl>=sLv?' Pick yours from the menu.':''):'';
+  {const sig=[cn,SA&&SA.n,lvl].join('|');if(sig!==infoSig){infoSig=sig;$('subInfo').innerHTML=SA&&sF.length?`<h3>What ${SA.n} gives you at level ${lvl}</h3><ul>${sF.map(x=>`<li><b>Level ${x.l}, ${x.n}</b>${x.d?': '+x.d:''}</li>`).join('')}</ul>`+(sLv<lvl&&subFeats(SA,20).some(x=>x.l>lvl)?`<p class="hint">Still to come: ${subFeats(SA,20).filter(x=>x.l>lvl).map(x=>`${x.n} at level ${x.l}`).join(', ')}.</p>`:''):''}}
+  D={atk:[],sk:[],slots:[],cant:[],list:[],arcSp:[],arc:[],pact:null};
+  const prof=Math.ceil(lvl/4)+1;
+  const bon={...r.b};const warns=[];
+  $('flexBox').hidden=!r.flex;
+  if(r.flex){
+    $('fx1L').textContent=`First racial bonus (+${r.flex[0]})`;$('fx2L').textContent=`Second racial bonus (+${r.flex[1]})`;
+    const a1=AB[$('fx1').selectedIndex][0],a2=AB[$('fx2').selectedIndex][0];
+    if(a1===a2)warns.push('Your two racial bonuses should go to different abilities.');
+    if(rn==='Half-Elf'&&(a1==='cha'||a2==='cha'))warns.push('Half-Elf bonuses must go to abilities other than Charisma.');
+    bon[a1]=(bon[a1]||0)+r.flex[0];bon[a2]=(bon[a2]||0)+r.flex[1];
+  }
+  const sc={},md={};
+  for(const[k,n]of AB){
+    const b=+$('b-'+k).value,o=+$('o-'+k).value,rb=bon[k]||0;
+    sc[k]=b+o+rb;md[k]=Math.floor((sc[k]-10)/2);
+    if(sc[k]>20)warns.push(`${n} is ${sc[k]}, above the normal cap of 20.`);
+    $('fv-'+k).textContent=sc[k];$('fm-'+k).textContent=sg(md[k]);
+    $('b-'+k).setAttribute('aria-valuetext',`${b}. Final ${n} ${sc[k]}, modifier ${say(md[k])}`);
+    $('o-'+k).setAttribute('aria-valuetext',o?`plus ${o}. Final ${n} ${sc[k]}`:`none. Final ${n} ${sc[k]}`);
+    $('fd-'+k).textContent=`Final ${sc[k]} (${sg(md[k])}): base ${b}`+(rb?`, race ${sg(rb)}`:'')+(o?`, improvements ${sg(o)}`:'')+'.';
+  }
+  // point buy readout
+  const bases=AB.map(([k])=>+$('b-'+k).value);
+  $('pbHint').textContent=bases.every(v=>v>=8&&v<=15)?`Point buy: ${bases.reduce((t,v)=>t+PB[v],0)} of 27 points spent.`:'These scores are outside point-buy range (8 to 15), which is fine for rolled scores.';
+  // features + ASIs
+  const feats=c.ft.slice(0,lvl).map((f,i)=>[i+1,f]).filter(x=>x[1]);
+  const asis=feats.filter(x=>x[1].includes(ASI)).length,used=AB.reduce((t,[k])=>t+ +$('o-'+k).value,0);
+  $('asiHint').textContent=asis?`At level ${lvl} a ${cn} has ${asis} Ability Score Improvement${asis>1?'s':''}, worth ${asis*2} points (or trade any for a feat). You have used ${used}.`:'No Ability Score Improvements yet; your first comes at level 4.';
+  $('levelHint').textContent=`Level ${lvl}. Proficiency bonus ${sg(prof)}.`;
+  $('level').setAttribute('aria-valuetext',`Level ${lvl}, proficiency ${say(prof)}`);
+  // skills
+  const lock={};for(const s of bg.sk)lock[s]='background';if(r.sk)lock[r.sk]='race';
+  const jack=cn==='Bard'&&lvl>=2?Math.floor(prof/2):0,expOK=cn==='Bard'||cn==='Rogue';
+  let picked=0;const skOut=[];const nowAuto=new Set();const bsk=bg.skc?bg.skc[1]:[],bN=bg.skc?bg.skc[0]:0;
+  SK.forEach(([n,a],i)=>{
+    const cb=$('sk'+i),ex=$('ex'+i);
+    if(lock[n]){cb.checked=true;cb.disabled=true;nowAuto.add(n);$('skl'+i).textContent=`Proficient, from ${lock[n]}`}else{if(autoSk.has(n))cb.checked=false;cb.disabled=false;$('skl'+i).textContent='Proficient';if(cb.checked&&(c.sk.includes(n)||bsk.includes(n)))picked++}
+    ex.closest('label').hidden=!expOK;
+    const e=expOK&&ex.checked&&cb.checked;
+    const v=md[a]+(cb.checked?prof*(e?2:1):jack);
+    $('skv'+i).textContent=sg(v);D.sk.push([n,v]);
+    $('skn'+i).textContent=`${n} (${ABN[a].slice(0,3)}) ${sg(v)}`;
+    skOut.push(`${n} (${ABN[a].slice(0,3)}): ${sg(v)}`+(e?', expertise':cb.checked?', proficient':''));
+  });
+  autoSk=nowAuto;
+  const offList=SK.filter(([n],i)=>$('sk'+i).checked&&!lock[n]&&!c.sk.includes(n)&&!bsk.includes(n)).map(s=>s[0]);
+  $('skHint').textContent=`A ${cn} chooses ${c.n} skills from: ${c.sk.length===18?'any skill':c.sk.join(', ')}.`+(bN?` Your ${$('bg').value} background adds ${bN} more from: ${bsk.join(', ')}.`:'')+` You have chosen ${picked} of ${c.n+bN}.`+(offList.length?` Not on the class list: ${offList.join(', ')} (fine if they come from your race or a feat).`:'')+(expOK?' Expertise doubles your proficiency bonus for a skill.':'');
+  const perc=md.wis+($('sk11').checked?prof*(expOK&&$('ex11').checked?2:1):jack);
+  // AC
+  const an=$('armor').value,a=AR[an];let ac,acNote;
+  if(!a){if(cn==='Barbarian'){ac=10+md.dex+md.con;acNote='Unarmored Defense'}else if(cn==='Monk'){ac=10+md.dex+md.wis;acNote='Unarmored Defense'}else if(SX.ac13){ac=13+md.dex;acNote='Draconic Resilience'}else{ac=10+md.dex;acNote='no armor'}}
+  else{const d=a[1]===null?md.dex:Math.min(md.dex,a[1]);ac=a[0]+d;acNote=an}
+  if($('shield').checked){ac+=2;acNote+=', shield';if(cn==='Monk'&&!a)warns.push('Monks lose Unarmored Defense and Martial Arts when using a shield.')}
+  const acx=+$('acx').value;if(acx){ac+=acx;acNote+=`, ${sg(acx)} other`}
+  $('acx').setAttribute('aria-valuetext',acx?`plus ${acx}, AC ${ac}`:`none, AC ${ac}`);
+  // speed
+  const cap=CAP[cn]+(rn==='Dwarf (mountain)'?'LM':'')+subAr;
+  tagOpts($('armor'),x=>arOK(cn,rn,x));
+  if(a&&!arOK(cn,rn,an))warns.push(`A ${cn} isn't trained in ${ACN[ACAT[an]]} armor. In ${an} you have disadvantage on Strength and Dexterity rolls and can't cast spells.`);
+  if($('shield').checked&&!cap.includes('S'))warns.push(`A ${cn} isn't trained with shields: disadvantage on Strength and Dexterity rolls and no spellcasting while using one.`);
+  if(cn==='Druid'&&METAL.includes(an))warns.push('Druids traditionally refuse to wear metal armor; choose leather, hide or padded.');
+  let sp=r.sp;
+  if(STRREQ[an]&&sc.str<STRREQ[an]&&!rn.startsWith('Dwarf')){sp-=10;warns.push(`${an} needs Strength ${STRREQ[an]}; with ${sc.str} your speed drops by 10 feet.`)}
+  if(cn==='Monk'&&!a&&!$('shield').checked&&lvl>=2)sp+=[10,10,10,10,15,15,15,15,20,20,20,20,25,25,25,25,30,30,30][lvl-2];
+  if(cn==='Barbarian'&&lvl>=5&&!(a&&a[2]))sp+=10;
+  // HP
+  const hd=c.hd;let hp=hd+md.con+(lvl-1)*Math.max(1,hd/2+1+md.con)+(r.hp||0)*lvl+(SX.hp?lvl:0);hp=Math.max(hp,1);
+  const hpo=+$('hpo').value;const hpShow=hpo>0?hpo:hp;
+  $('hpHint').textContent=`Average for a level ${lvl} ${cn}: ${hp} (full d${hd} at level 1, then ${hd/2+1} per level, plus Constitution${r.hp?' and Dwarven Toughness':''}${SX.hp?' and Draconic Resilience':''}).`;
+  const init=md.dex+jack+(SX.init?md[SX.init]:0);
+  // attacks
+  const atk=[];
+  for(const w of ['w1','w2','w3']){
+    tagOpts($(w),x=>wpOK(cn,rn,x));
+    const wn=$(w).value,d=WP[wn];if(!d)continue;const pOK=wpOK(cn,rn,wn);
+    const fin=d[2].includes('f')||(cn==='Monk'&&d[2].includes('s'));
+    const m=d[2].includes('r')&&!d[2].includes('f')?md.dex:fin?Math.max(md.str,md.dex):md.str;
+    let dice=d[0];if(cn==='Monk'&&d[2].includes('s')){const ma=lvl>=17?'1d10':lvl>=11?'1d8':lvl>=5?'1d6':'1d4';if(dice==='1'||dice==='1d4')dice=ma}
+    D.atk.push({n:wn,hit:m+(pOK?prof:0),dice,mod:m,type:d[1]});
+    atk.push(`${wn}: ${sg(m+(pOK?prof:0))} to hit${pOK?'':' (not proficient)'}, ${dice==='1'?1+m:dice+(m?(m>0?'+':'')+m:'')} ${d[1]}`);
+  }
+  // spells
+  let spText='',spList='',nC=0,nS=0,nPrep=0,maxL=0,arc=[],prep=false;const aside=[];
+  if(c.cast){
+    const m=md[c.cast];let slots='';
+    if(c.kind==='pact'){const n=lvl>=17?4:lvl>=11?3:lvl>=2?2:1;maxL=Math.min(5,Math.ceil(lvl/2));D.pact={n,l:maxL};slots=`${n} pact slot${n>1?'s':''} at ${ORD[maxL-1]} level (recover on a short rest)`;arc=[[11,6],[13,7],[15,8],[17,9]].filter(x=>lvl>=x[0]).map(x=>x[1])}
+    else{const eff=c.kind==='half'?(lvl<2?0:Math.ceil(lvl/2)):lvl;maxL=eff?SLOTS[eff-1].length:0;D.slots=eff?SLOTS[eff-1]:[];slots=eff?SLOTS[eff-1].map((n,i)=>`${ORD[i]}: ${n}`).join(', '):'none until level 2'}
+    nC=CANT[cn]?CANT[cn][lvl>=10?2:lvl>=4?1:0]:0;
+    if(KNOWN[cn])nS=KNOWN[cn][lvl-1];
+    else{prep=true;nS=cn==='Paladin'?(lvl<2?0:Math.max(1,m+Math.floor(lvl/2))):Math.max(1,m+lvl)}
+    if(cn==='Wizard'){nPrep=Math.max(1,m+lvl);nS=6+2*(lvl-1);prep='book'}
+    spText=`Spellcasting ability: ${ABN[c.cast]}\nSpell save DC: ${8+prof+m}\nSpell attack bonus: ${sg(prof+m)}\nSpell slots: ${slots}`;
+    let how=nC?`${nC} cantrip${nC>1?'s':''}`:'';
+    if(nS)how+=(how?' and ':'')+(prep==='book'?`${nS} spells in your spellbook, of up to ${ORD[maxL-1]} level. Each day you prepare ${nPrep} of them: tick Prepared beside each one`:`${nS} ${prep?'prepared ':''}spell${nS>1?'s':''} of up to ${ORD[maxL-1]} level`);
+    if(arc.length)how+=`, plus Mystic Arcanum at ${arc.map(l=>ORD[l-1]).join(', ')} level`;
+    $('spHint').textContent=spText.replace(/\n/g,'. ')+'. '+(how?`You get ${how}.`:`${cn}s learn their first spells at level 2.`)+(prep?` ${cn==='Paladin'?'Charisma modifier plus half your level':(ABN[c.cast]+' modifier plus your level')} sets how many you prepare; you can swap them after a long rest.`:'')+(cn==='Wizard'?' Spells you copy from scrolls or books you find also go in your spellbook; list those under Other spells.':'');
+  }else $('spHint').textContent=`${cn}s do not cast spells from their class. Use the box below for racial spells, like a High Elf cantrip or Tiefling magic, if you have any.`;
+  const sBon=subSpells(SA,lvl).filter(n=>SP[n]&&(SP[n].l===0||SP[n].l<=maxL));
+  const sFree=SA&&SA.sk!=='exp'?sBon:sBon.filter(n=>SP[n].l===0);
+  spExtra=SA&&SA.sk==='exp'?sBon.filter(n=>SP[n].l>0):[];
+  $('spHint').textContent+=(sFree.length?` ${SA.n} also gives you these free: ${sFree.join(', ')}. Don't pick them in the boxes.`:'')+(spExtra.length?` ${SA.n} adds ${spExtra.join(', ')} to your spell choices.`:'');
+  renderSpells(cn,nC,nS,maxL,arc,prep);
+  {
+    const pick=(k,n,ok)=>{const got=[];got.idx=[];spPicks[k].forEach((p,i)=>{if(!p)return;if(i<n&&ok(p,i)){got.push(p);got.idx.push(i)}else aside.push(p)});return got};
+    const gc=pick('c',nC,p=>SP[p]&&SP[p].l===0&&(SP[p].c.includes(CC[cn]||'-')||spExtra.includes(p)));
+    const gs=pick('s',nS,p=>SP[p]&&SP[p].l>=1&&SP[p].l<=maxL&&(SP[p].c.includes(CC[cn]||'-')||spExtra.includes(p)));
+    const ga=pick('a',arc.length,(p,i)=>SP[p]&&SP[p].c.includes('k')&&SP[p].l===arc[i]);
+    const all=[...gc,...gs,...ga],dup=all.filter((p,i)=>all.indexOf(p)!==i);
+    if(dup.length)warns.push(`You picked ${[...new Set(dup)].join(', ')} more than once.`);
+    const sDup=all.filter(p=>sFree.includes(p));if(sDup.length)warns.push(`${[...new Set(sDup)].join(', ')} ${sDup.length>1?'are':'is'} already given free by ${SA.n}; pick something else for that box.`);
+    if(prep==='book'){const pc=$('spPrepCount');if(pc)pc.textContent=`Spellbook: prepared ${spPicks.p.filter((x,i)=>x&&i<nS&&spPicks.s[i]).length} of ${nPrep}.`}
+    $('spAside').textContent=aside.length?`Set aside, not on your sheet (your class or level no longer gives a box for them; they come back if it does): ${aside.join(', ')}.`:'';
+    if(dup.length)$('spAside').textContent+=` You picked ${[...new Set(dup)].join(', ')} more than once.`;
+    const isP=j=>prep==='book'&&spPicks.p[gs.idx[j]];
+    const nP=gs.filter((p,j)=>isP(j)).length;
+    if(prep==='book'&&nP>nPrep)warns.push(`You have ${nP} spells marked Prepared, but a level ${lvl} Wizard with this Intelligence prepares ${nPrep}.`);
+    D.cant=[...new Set([...sFree.filter(n=>SP[n].l===0),...gc])];D.list=[...new Set([...sFree.filter(n=>SP[n].l>0),...(prep==='book'&&nP?gs.filter((p,j)=>isP(j)):gs)])];D.bookNoPrep=prep==='book'&&gs.length&&!nP;D.arcSp=ga;D.arc=arc;
+    const byL={};gs.forEach((p,j)=>(byL[SP[p].l]=byL[SP[p].l]||[]).push(p+(isP(j)?' (prepared)':'')));
+    spList=lines(sFree.length&&`${SA.sk==='prep'?'Always prepared':'Known'} from ${SA.n} (free, not counted in your limit): ${sFree.map(n=>n+(SP[n].l?' ('+ORD[SP[n].l-1]+')':' (cantrip)')).join(', ')}`,gc.length&&`Cantrips: ${gc.join(', ')}`,prep==='book'&&gs.length&&`Spellbook (${gs.length} of ${nS}), prepared today ${nP} of ${nPrep}:`,...Object.keys(byL).sort().map(l=>`${ORD[l-1]} level: ${byL[l].join(', ')}`),ga.length&&`Mystic Arcanum: ${ga.map(p=>`${p} (${ORD[SP[p].l-1]})`).join(', ')}`);
+  }
+  // languages and tools
+  const ct=CT[cn]||{},rt=raceTools(rn);
+  const fixedL=[...r.lang,...(ct.lang||[])];
+  const nL=(r.lx||0)+(bg.lang||0);
+  const fixedT=[...(rt.t||[]),...(bg.t||[]),...(ct.t||[])];
+  const tcs=[...(rt.tc||[]).map(k=>[k,'race']),...(bg.tc||[]).map(k=>[k,'background']),...(ct.tc||[]).map(k=>[k,'class'])];
+  const lOpts=LANGS.filter(l=>!fixedL.includes(l[0]));
+  renderCh(nL,lOpts,tcs);
+  const chAside=[];
+  const gotL=chPicks.l.filter((p,i)=>{if(!p)return false;if(i<nL&&lOpts.some(l=>l[0]===p))return true;chAside.push(p);return false});
+  const gotT=chPicks.t.filter((p,i)=>{if(!p)return false;if(i<tcs.length&&TC[tcs[i][0]][1].includes(p))return true;chAside.push(p);return false});
+  const allL=[...fixedL,...gotL],allT=[...fixedT,...gotT];
+  const dL=allL.filter((x,i)=>allL.indexOf(x)!==i),dT=allT.filter((x,i)=>allT.indexOf(x)!==i);
+  $('chAside').textContent=(chAside.length?`Set aside, not on your sheet (your race, class or background no longer gives a box for them): ${chAside.join(', ')}. `:'')+(bg.lok&&!gotL.some(l=>bg.lok.includes(l))?`${bg.lnote}; none of your chosen languages is one of those. `:'')+(bg.lexo&&!gotL.some(l=>(LANGS.find(x=>x[0]===l)||[])[1]==='exotic')?`${bg.lnote}; you haven't chosen an exotic one yet. `:'')+(dL.length?`You have ${[...new Set(dL)].join(', ')} twice; pick a different language. `:'')+(dT.length?`You get ${[...new Set(dT)].join(', ')} twice; the rules let you pick a different tool or language instead. `:'');
+  const rw=raceWp(rn);
+  const armorTxt=(cap?[...'LMH'].filter(x=>cap.includes(x)).map(x=>ACN[x]+' armor').concat(cap.includes('S')?['shields']:[]).join(', '):'none')+(rn==='Dwarf (mountain)'?' (light and medium from Dwarven Armor Training)':'');
+  const weapTxt=c.wp+(rw.length?`; from your race: ${rw.join(', ').toLowerCase()}`:'');
+  const toolTxt=[...new Set([...fixedT,...gotT,v0('tools')].filter(Boolean))].join(', ');
+  const langTxt=[...new Set([...fixedL,...gotL,v0('langs')].filter(Boolean))].join(', ');
+  $('allowHint').textContent=`Armor training: ${armorTxt}. Weapons: ${weapTxt}. You speak ${fixedL.join(', ')}`+(nL?`, and choose ${nL} more below (${[r.lx&&'race',bg.lang&&'background'].filter(Boolean).join(' and ')}).`+(bg.lnote?` ${bg.lnote}.`:''):'.')+` Tool proficiencies: ${fixedT.length?fixedT.join(', '):'none fixed'}`+(tcs.length?`, plus ${tcs.length} to choose below.`:'.')+` Background feature: ${bg.ft}.`+(SA&&(SX.ar||SX.mart||SX.wpn)?` Your subclass adds training in: ${[...(SX.ar||'')].map(x=>x==='S'?'shields':ACN[x]+' armor').concat(SX.mart?['martial weapons']:[],SX.wpn?SX.wpn.map(w=>w.toLowerCase()+'s'):[]).join(', ')}.`:'');
+  // summary card
+  const name=$('name').value.trim()||'Unnamed hero';
+  const sub=subName();
+  const line=`Level ${lvl} ${rn} ${cn}${sub?' ('+sub+')':''}`;
+  $('sName').textContent=name;$('sLine').textContent=`${line}. ${$('bg').value}, ${$('align').value.toLowerCase()}.`;
+  $('sStats').innerHTML=[['AC',ac],['HP',hpShow],['Speed',sp+' ft'],['Initiative',sg(init)],['Proficiency',sg(prof)],['Passive Perception',10+perc]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  $('sAbil').innerHTML=AB.map(([k,n])=>`<div><span>${n.slice(0,3)}</span><b>${sc[k]}</b><i>${sg(md[k])}</i></div>`).join('');
+  $('sWarn').textContent=warns.join(' ');$('sWarn').className=warns.length?'hint warn':'hint';
+  // text sheet
+    const sec=(h,body)=>body?`\n\n${h.toUpperCase()}\n${'-'.repeat(h.length)}\n${body}`:'';
+  txt=`${name.toUpperCase()}\nD&D 5th edition character sheet\n`+lines(
+    v('player')&&`Player: ${v('player')}`,
+    `Race: ${rn}`,`Class: ${cn} ${lvl}${sub?', '+sub:''}`,`Background: ${$('bg').value}`,`Alignment: ${$('align').value}`,
+    v('xp')&&`Experience points: ${v('xp')}`)+
+  sec('Core stats',lines(`Armor Class: ${ac} (${acNote})`,`Hit point maximum: ${hpShow}`,`Hit dice: ${lvl}d${hd}`,`Speed: ${sp} ft`,`Initiative: ${sg(init)}`,`Proficiency bonus: ${sg(prof)}`,`Passive Perception: ${10+perc}`))+
+  sec('Ability scores and saving throws',AB.map(([k,n])=>`${n} ${sc[k]} (${sg(md[k])}). Saving throw ${sg(md[k]+(c.sv.includes(k)?prof:0))}${c.sv.includes(k)?', proficient':''}`).join('\n'))+
+  sec('Skills',skOut.join('\n'))+
+  sec('Attacks',atk.join('\n'))+
+  sec('Spellcasting',lines(spText,spList,v('spells')&&`Other: ${v('spells')}`))+
+  sec('Features and traits',lines(`${rn} traits: ${r.t.join(', ')}`,`${$('bg').value} background feature: ${bg.ft}`,...feats.map(([l,f])=>[l,SA?f.split(', ').filter(x=>!SUB_PLACE.test(x)).join(', '):f]).filter(x=>x[1]).map(([l,f])=>`${cn} level ${l}: ${f}`),...sF.map(x=>`${SA.n} level ${x.l}: ${x.n}`),v('feats')&&`Other: ${v('feats')}`))+(SA&&sF.length?sec(`${sc0.t}: ${SA.n} (${BOOK[SA.b]})`,sF.map(x=>`Level ${x.l}, ${x.n}${x.d?': '+x.d:''}`).join('\n')):'')+
+  sec('Proficiencies and languages',lines(`Armor: ${armorTxt}`,`Weapons: ${weapTxt}`,`Tools: ${toolTxt||'none'}`,`Languages: ${langTxt}`))+
+  sec('Equipment',lines(v('equip'),v('gold')&&`Gold: ${v('gold')} gp`))+
+  sec('Personality',lines(v('traits')&&`Traits: ${v('traits')}`,v('ideals')&&`Ideals: ${v('ideals')}`,v('bonds')&&`Bonds: ${v('bonds')}`,v('flaws')&&`Flaws: ${v('flaws')}`))+
+  sec('Appearance',lines(v('age')&&`Age: ${v('age')}`,v('height')&&`Height: ${v('height')}`,v('weight')&&`Weight: ${v('weight')}`,v('looks')))+
+  sec('Backstory',v('story'))+'\n';
+  Object.assign(D,{name,lvl,cn,rn,sub,hd,hpMax:hpShow,md,sc,prof,ac,sp,init,cast:c.cast,saveDC:c.cast?8+prof+md[c.cast]:0,saves:AB.map(([k,n])=>[n,md[k]+(c.sv.includes(k)?prof:0)]),dwarf:r.hp||0});
+  $('out').value=txt;
+  save();
+}
+
+const subName=()=>$('sub').value==='__other'?$('subOther').value.trim():$('sub').value;
+function renderSub(cn){
+  if(subSig===cn&&pendingSub===null){$('subOtherWrap').hidden=$('sub').value!=='__other';return}
+  const sel=$('sub'),keep=pendingSub!==null?pendingSub:sel.value;subSig=cn;
+  const sc=SUBC[cn];let h='<option value="">None chosen yet</option>';
+  if(sc)for(const b of 'PXT'){const l=sc.list.filter(x=>x.b===b);if(l.length)h+=`<optgroup label="${BOOK[b]}">${l.map(x=>`<option value="${x.n}">${x.n}</option>`).join('')}</optgroup>`}
+  h+='<option value="__other">From another book (type the name)</option>';sel.innerHTML=h;
+  if(!keep||keep==='__other')sel.value=keep||'';
+  else if(sc&&sc.list.some(x=>x.n===keep))sel.value=keep;
+  else{const g=subGuess(cn,keep);if(g)sel.value=g;else if(pendingSub!==null){sel.value='__other';$('subOther').value=keep}else sel.value=''}
+  pendingSub=null;$('subOtherWrap').hidden=sel.value!=='__other';
+}
+const listX=(cn,lo,hi)=>[...new Set([...listFor(cn,lo,hi),...spExtra.filter(n=>SP[n]&&SP[n].l>=lo&&SP[n].l<=hi)])].sort((a,b)=>SP[a].l-SP[b].l||a.localeCompare(b));
+function renderSpells(cn,nC,nS,maxL,arc,prep){
+  const sig=[cn,nC,nS,maxL,arc.join(),spExtra.join()].join('|');if(sig===spSig)return;spSig=sig;
+  const ol=(list,cur)=>{const lv=[...new Set(list.map(n=>SP[n].l))];return lv.map(l=>{const o=list.filter(n=>SP[n].l===l).map(n=>`<option value="${n}"${n===cur?' selected':''}>${n}${l?' ('+ORD[l-1]+')':''}</option>`).join('');return lv.length>1?`<optgroup label="${ORD[l-1]} level">${o}</optgroup>`:o}).join('')};
+  const box=(k,i,label,list)=>{const cur=spPicks[k][i]||'';const pc=k==='s'&&prep==='book'?`<label style="display:flex;gap:8px;align-items:center;min-height:44px;font-weight:400;margin-top:4px"><input type="checkbox" id="spp${i}" data-spp="${i}"${spPicks.p[i]?' checked':''}> Prepared</label>`:'';return `<div><label for="sp${k}${i}">${label}</label><select id="sp${k}${i}" data-sp="${k}" data-i="${i}"><option value="">Choose a spell</option>${ol(list,cur)}</select>${pc}</div>`};
+  const grp=(h,k,n,lab,list)=>n?`<h3>${h}</h3><div class="grid">${Array.from({length:n},(x,i)=>box(k,i,`${lab} ${i+1} of ${n}`,list)).join('')}</div>`:'';
+  $('spBoxes').innerHTML=grp('Cantrips','c',nC,'Cantrip',nC?listX(cn,0,0):[])+(prep==='book'&&nS?'<p class="hint" id="spPrepCount"></p>':'')+grp(prep==='book'?'Spellbook':prep?'Prepared spells':'Spells known','s',nS,prep==='book'?'Spellbook spell':prep?'Prepared spell':'Spell',nS?listX(cn,1,maxL):[])+(arc.length?`<h3>Mystic Arcanum</h3><div class="grid">${arc.map((l,i)=>box('a',i,`Mystic Arcanum, ${ORD[l-1]} level`,listFor(cn,l,l))).join('')}</div>`:'');
+}
+function renderCh(nL,lOpts,tcs){
+  const sig=[nL,lOpts.map(l=>l[0]).join(),tcs.map(t=>t.join(':')).join()].join('|');if(sig===chSig)return;chSig=sig;
+  const box=(k,i,label,list)=>{const cur=chPicks[k][i]||'';return `<div><label for="ch${k}${i}">${label}</label><select id="ch${k}${i}" data-ch="${k}" data-i="${i}"><option value="">Choose one</option>${list.map(([val,txt])=>`<option value="${val}"${val===cur?' selected':''}>${txt}</option>`).join('')}</select></div>`};
+  let h='';
+  if(nL)h+=`<h3>Languages to choose</h3><div class="grid">${Array.from({length:nL},(x,i)=>box('l',i,`Language ${i+1} of ${nL}`,lOpts.map(l=>[l[0],`${l[0]} (${l[1]})`]))).join('')}</div>`;
+  if(tcs.length)h+=`<h3>Tools to choose</h3><div class="grid">${tcs.map(([k,src],i)=>box('t',i,`${TC[k][0]} (from ${src})`,TC[k][1].map(x=>[x,x]))).join('')}</div>`;
+  $('chBoxes').innerHTML=h;
+}
+function classChanged(){
+  const c=CL[$('cls').value];const eq=$('equip');
+  const b=BG[$('bg').value],kit=c.kit+(b.gear?'\n'+b.gear:'');
+  if(!eq.value.trim()||eq.value===lastKit){eq.value=kit;lastKit=kit}
+  const g=$('gold');if(!g.value||g.value===lastGold){g.value=String(b.gp);lastGold=g.value}
+}
+const spSet=e=>{const t=e.target;if(t.dataset&&t.dataset.spp!==undefined){spPicks.p[+t.dataset.spp]=t.checked;return}if(t.dataset&&t.dataset.sp)spPicks[t.dataset.sp][+t.dataset.i]=t.value;if(t.dataset&&t.dataset.ch)chPicks[t.dataset.ch][+t.dataset.i]=t.value};
+$('f').addEventListener('input',e=>{if(e.target.id==='luSubIn'){$('sub').value=e.target.value;infoSig=''}if(e.target.id==='sub')infoSig='';spSet(e);if(e.target.id==='cls'||e.target.id==='bg')classChanged();compute()});
+$('f').addEventListener('change',e=>{spSet(e);if(e.target.id==='cls'||e.target.id==='bg')classChanged();compute()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('stdBtn').onclick=()=>{const s=applyScores([15,14,13,12,10,8]);compute();status(`Standard array set: ${s}.`)};
+$('pbBtn').onclick=()=>{for(const[k]of AB)$('b-'+k).value=8;compute();status('All base scores set to 8. You have 27 points to spend.')};
+$('rollBtn').onclick=()=>{const r=[];for(let i=0;i<6;i++){const d=[0,0,0,0].map(()=>1+Math.floor(Math.random()*6)).sort((a,b)=>a-b);r.push(d[1]+d[2]+d[3])}const s=applyScores(r);compute();status(`Rolled ${[...r].sort((a,b)=>b-a).join(', ')}. Assigned: ${s}.`)};
+$('skClear').onclick=()=>{SK.forEach((s,i)=>{if(!$('sk'+i).disabled)$('sk'+i).checked=false;$('ex'+i).checked=false});compute();const kept=SK.filter((s,i)=>$('sk'+i).checked).map(s=>s[0]);status('Skill picks cleared.'+(kept.length?' Still proficient from background or race: '+kept.join(', ')+'.':''))};
+let dl=null;
+try{window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
+const fname=()=>(($('name').value.trim()||'character').replace(/[^\w\- ]+/g,'').trim()||'character')+' sheet.txt';
+$('dlBtn').onclick=async()=>{
+  compute();
+  if(dl){try{await dl.save({filename:fname(),data:txt});status('Sheet saved as '+fname()+'.')}catch(e){status(e&&e.code==='declined'?'Download cancelled.':'The download did not work here. Use Copy sheet text instead.')}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fname();document.body.appendChild(a);a.click();a.remove();status('Download started: '+fname()+'.')}catch(e){status('The download did not work here. Use Copy sheet text instead.')}
+};
+$('cpBtn').onclick=async()=>{compute();try{await navigator.clipboard.writeText(txt);status('Sheet text copied.')}catch(e){$('out').focus();$('out').select();status('Copy was blocked. The preview is selected; press Control C or Command C.')}};
+$('resetBtn').onclick=()=>{$('resetAsk').hidden=false;$('resetNo').focus()};
+$('resetNo').onclick=()=>{$('resetAsk').hidden=true;$('resetBtn').focus()};
+$('resetYes').onclick=()=>{blankForm();cur().play=newPlay();undo.length=0;persist();$('resetAsk').hidden=true;status('Cleared. New character started.');$('name').focus()};
+// ---------- saved characters ----------
+function labelChars(){
+  const sel=$('charSel'),keys=Object.keys(store.chars);
+  if(sel.options.length!==keys.length||[...sel.options].some((o,i)=>o.value!==keys[i]))sel.innerHTML=keys.map(k=>`<option value="${k}"></option>`).join('');
+  for(const o of sel.options){const sh=store.chars[o.value].sheet||{};const t=`${(sh.name||'').trim()||'Unnamed hero'}, level ${sh.level||1} ${sh.cls||''}`.trim();if(o.text!==t)o.text=t}
+  if(document.activeElement!==sel)sel.value=store.cur;
+}
+const charSay=m=>{const el=$('charSay');el.textContent='';setTimeout(()=>{el.textContent=m},60)};
+function blankForm(){$('f').reset();for(const[k]of AB)$('o-'+k).value=0;lastKit='';lastGold='';autoSk=new Set();spPicks={c:[],s:[],a:[],p:[]};chPicks={l:[],t:[]};spSig='';chSig='';init0()}
+function switchTo(id){
+  if(luSnap)cancelLU();
+  save();store.cur=id;const ch=cur();ch.play=Object.assign(newPlay(),ch.play||{});undo.length=0;
+  if(ch.sheet){$('f').reset();setState(ch.sheet);compute()}else blankForm();
+  persist();labelChars();if(!$('adv').hidden)renderAdv();
+}
+function boot(){
+  try{const st=JSON.parse(localStorage.getItem(KEY2)||'null');if(st&&st.chars&&Object.keys(st.chars).length)store=st}catch(e){}
+  if(!Object.keys(store.chars).length){const id=newId();store.chars[id]={sheet:null,play:newPlay()};store.cur=id;try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old)store.chars[id].sheet=old}catch(e){}}
+  if(!cur())store.cur=Object.keys(store.chars)[0];
+  const ch=cur();ch.play=Object.assign(newPlay(),ch.play||{});
+  if(ch.sheet){setState(ch.sheet);compute()}else blankForm();
+  persist();labelChars();route();
+}
+$('charSel').onchange=()=>{switchTo($('charSel').value);charSay(`Switched to ${D.name}.`)};
+$('newChar').onclick=()=>{if(luSnap)cancelLU();save();const id=newId();store.chars[id]={sheet:null,play:newPlay()};store.cur=id;undo.length=0;blankForm();persist();labelChars();location.hash='build';route();charSay('New character started. Fill in Who you are.');$('name').focus()};
+$('delChar').onclick=()=>{$('delQ').textContent=`Delete ${D.name} for good? This can't be undone. Export to a file first if you might want them back.`;$('delAsk').hidden=false;$('delNo').focus()};
+$('delNo').onclick=()=>{$('delAsk').hidden=true;$('delChar').focus()};
+$('delYes').onclick=()=>{const gone=D.name;if(luSnap)cancelLU();delete store.chars[store.cur];if(!Object.keys(store.chars).length){const id=newId();store.chars[id]={sheet:null,play:newPlay()}}store.cur=Object.keys(store.chars)[0];const ch=cur();undo.length=0;if(ch.sheet){$('f').reset();setState(ch.sheet);compute()}else blankForm();persist();labelChars();if(!$('adv').hidden)renderAdv();$('delAsk').hidden=true;charSay(`Deleted ${gone}. Now showing ${D.name}.`);$('charSel').focus()};
+$('expChar').onclick=async()=>{
+  save();const data=JSON.stringify({app:'dungeon-mapper',v:1,sheet:cur().sheet,play:cur().play},null,1);
+  const fn=((D.name||'character').replace(/[^\w\- ]+/g,'').trim()||'character')+' character.json';
+  if(dl){try{await dl.save({filename:fn,data});charSay('Saved '+fn+'. Import it on another device to carry this character over.')}catch(e){charSay(e&&e.code==='declined'?'Export cancelled.':'Export did not work here.')}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();charSay('Download started: '+fn+'.')}catch(e){charSay('Export did not work here.')}
+};
+$('impChar').onchange=async()=>{
+  const f=$('impChar').files[0];if(!f)return;
+  try{const o=JSON.parse(await f.text());const sheet=o&&o.app==='dungeon-mapper'?o.sheet:(o&&o.cls?o:null);if(!sheet||!sheet.cls)throw 0;
+    save();const id=newId();store.chars[id]={sheet,play:Object.assign(newPlay(),o.play||{})};switchTo(id);charSay(`Imported ${D.name}.`)}
+  catch(e){charSay("That file isn't a D&D Accessible Sheet character.")}
+  $('impChar').value='';
+};
+
+// ---------- screens ----------
+function route(){
+  const adv=location.hash==='#adventure';
+  if(adv&&luSnap)cancelLU();
+  $('buildView').hidden=adv;$('adv').hidden=!adv;
+  $('navBuild').setAttribute('aria-current',adv?'false':'page');$('navAdv').setAttribute('aria-current',adv?'page':'false');
+  if(adv){compute();renderAdv(true)}
+}
+window.addEventListener('hashchange',route);
+$('navBuild').onclick=()=>{location.hash='build';route();$('h1s').setAttribute('tabindex','-1');$('h1s').focus()};
+$('navAdv').onclick=()=>{location.hash='adventure';route();$('advH').focus()};
+
+// ---------- adventure ----------
+const roll=n=>1+Math.floor(Math.random()*n);
+const tell=m=>{const el=$('aSay');el.textContent='';setTimeout(()=>{el.textContent=m},60)};
+const no=m=>{tell(m);return null};
+const amt=()=>Math.floor(+$('aAmt').value)||0;
+function P(){const ch=cur();ch.play=Object.assign(newPlay(),ch.play||{});const p=ch.play;if(p.hp===null)p.hp=D.hpMax;if(p.hp>D.hpMax)p.hp=D.hpMax;return p}
+function resFor(){
+  const L=D.lvl,m=D.md,cn=D.cn,r=[];const add=(k,name,max,rest)=>{if(max>0)r.push({k,name,max,rest})};
+  if(cn==='Barbarian'&&L<20)add('rage','Rage',L>=17?6:L>=12?5:L>=6?4:L>=3?3:2,'long');
+  if(cn==='Bard')add('bi','Bardic Inspiration',Math.max(1,m.cha),L>=5?'short':'long');
+  if(cn==='Cleric'&&L>=2)add('cd','Channel Divinity',L>=18?3:L>=6?2:1,'short');
+  if(cn==='Druid'&&L>=2)add('ws','Wild Shape',2,'short');
+  if(cn==='Fighter'){add('sw','Second Wind',1,'short');if(L>=2)add('as','Action Surge',L>=17?2:1,'short');if(L>=9)add('ind','Indomitable',L>=17?3:L>=13?2:1,'long')}
+  if(cn==='Monk'&&L>=2)add('ki','Ki points',L,'short');
+  if(cn==='Paladin'){add('dsn','Divine Sense',Math.max(1,1+m.cha),'long');add('loh','Lay on Hands pool',5*L,'long');if(L>=3)add('pcd','Channel Divinity',1,'short')}
+  if(cn==='Sorcerer'&&L>=2)add('sorc','Sorcery points',L,'long');
+  if(cn==='Rogue'&&L>=20)add('sol','Stroke of Luck',1,'short');
+  if(cn==='Wizard')add('arcrec','Arcane Recovery',1,'long');
+  return r.filter(x=>x.k!=='arcrec');
+}
+let advSig='',resSig='',rollSig='';
+function act(fn){
+  const p=P(),snap=JSON.stringify(p),msg=fn(p);if(!msg)return;
+  undo.push({snap,msg});if(undo.length>40)undo.shift();
+  p.log.unshift(msg);if(p.log.length>40)p.log.length=40;persist();renderAdv();tell(msg);
+}
+function slotOpts(){
+  const el=$('aSlot');if(document.activeElement===el)return;const v=$('aSpell').value,p=P();let h;
+  if(!v||v[0]==='c')h='<option value="">No slot needed</option>';
+  else if(v[0]==='a')h='<option value="">Mystic Arcanum, no slot</option>';
+  else{const nm=v.slice(2),min=SP[nm]?SP[nm].l:1;
+    if(D.pact){const left=D.pact.n-p.pact;h=left>0&&D.pact.l>=min?`<option value="pact">${ORD[D.pact.l-1]}-level pact slot, ${left} left</option>`:'<option value="">No pact slots left</option>'}
+    else{const o=D.slots.map((n,i)=>[i+1,n-p.slots[i]]).filter(([L,left])=>L>=min&&left>0);h=o.length?o.map(([L,left])=>`<option value="${L}">${ORD[L-1]}-level slot, ${left} left</option>`).join(''):'<option value="">No slots left at that level or higher</option>'}}
+  const prev=el.value;el.innerHTML=h;if([...el.options].some(o=>o.value===prev))el.value=prev;
+}
+function renderAdv(){
+  if(!D.cn)return;const p=P();
+  $('aName').textContent=D.name;$('aLine').textContent=`Level ${D.lvl} ${D.rn} ${D.cn}${D.sub?' ('+D.sub+')':''}`;
+  $('aStats').innerHTML=[['Hit points',`${p.hp} / ${D.hpMax}`],['Temporary HP',p.temp],['Armor Class',D.ac],['Hit dice left',`${D.lvl-p.hdUsed} / ${D.lvl}`],['Speed',D.sp+' ft'],['Initiative',sg(D.init)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  // death saves
+  $('aDeath').hidden=p.hp>0;
+  $('aDsTxt').textContent=`Successes ${p.ds[0]} of 3, failures ${p.ds[1]} of 3.`+(p.ds[1]>=3?' You have died.':p.ds[0]>=3?' You are stable at 0 hit points.':'');
+  // spells
+  const caster=!!D.cast||D.cant.length>0;$('aSpellSec').hidden=!caster;
+  if(caster){
+    const sig=[store.cur,D.cn,D.lvl,D.cant.join(),D.list.join(),D.arcSp.join()].join('|');
+    if(sig!==advSig){advSig=sig;const opt=(v,t)=>`<option value="${v}">${t}</option>`;
+      $('aSpell').innerHTML='<option value="">Choose a spell</option>'+(D.cant.length?`<optgroup label="Cantrips">${D.cant.map(n=>opt('c:'+n,n+' (cantrip)')).join('')}</optgroup>`:'')+(D.list.length?`<optgroup label="Spells">${D.list.map(n=>opt('s:'+n,`${n} (${ORD[SP[n].l-1]})`)).join('')}</optgroup>`:'')+(D.arcSp.length?`<optgroup label="Mystic Arcanum">${D.arcSp.map(n=>opt('a:'+n,`${n} (${ORD[SP[n].l-1]}, Mystic Arcanum)`)).join('')}</optgroup>`:'')+((D.slots.length||D.pact)?opt('o:','Another spell (just use a slot)'):'')}
+    slotOpts();
+    $('aSlots').textContent=D.pact?`Pact slots: ${D.pact.n-p.pact} of ${D.pact.n} left, ${ORD[D.pact.l-1]} level. They come back on a short rest.`+(D.arcSp.length?` Mystic Arcanum used: ${p.arcUsed.length?p.arcUsed.join(', '):'none'}.`:''):D.slots.length?'Spell slots left: '+D.slots.map((n,i)=>`${ORD[i]} level ${n-p.slots[i]} of ${n}`).join(', ')+'.':'No spell slots yet.';
+    $('aArc').hidden=D.cn!=='Wizard';$('aArc').textContent=`Arcane Recovery (${p.recov?'used today':'ready'})`;
+    $('aSpNote').textContent=`Spell save DC ${D.saveDC}, spell attack ${sg(D.saveDC-8)}.`+(D.bookNoPrep?' No spells are ticked Prepared in your spellbook, so the whole book is listed; tick Prepared on the Build screen.':'');
+  }
+  // class resources
+  const rs=resFor();$('aResSec').hidden=!rs.length;
+  const rsig=store.cur+rs.map(r=>r.k+r.max).join();
+  if(rsig!==resSig){resSig=rsig;$('aRes').innerHTML=rs.map(r=>`<div class="res"><span id="rt-${r.k}"></span><button type="button" data-ru="${r.k}" data-n="1">Use ${r.name}</button>${r.max>10?`<button type="button" data-ru="${r.k}" data-n="5">Use 5 ${r.name}</button>`:''}<button type="button" data-rg="${r.k}">Regain ${r.name}</button></div>`).join('')}
+  for(const r of rs){const el=$('rt-'+r.k);if(el)el.textContent=`${r.name}: ${r.max-(p.res[r.k]||0)} of ${r.max} left. Back on a ${r.rest} rest.`}
+  // roll menu
+  const qs=[store.cur,D.lvl,D.atk.map(a=>a.n+a.hit).join(),D.sk.map(x=>x[1]).join(),D.saves.map(x=>x[1]).join(),D.init,D.cast].join('|');
+  if(qs!==rollSig){rollSig=qs;const prev=$('aRoll').value;const o=(v,t)=>`<option value="${v}">${t}</option>`;
+    $('aRoll').innerHTML=o('i',`Initiative (${sg(D.init)})`)+(D.atk.length?`<optgroup label="Attacks">${D.atk.map((a,i)=>o('at:'+i,`${a.n} attack (${sg(a.hit)})`)).join('')}${D.cast?o('spa',`Spell attack (${sg(D.saveDC-8)})`):''}</optgroup>`:D.cast?o('spa',`Spell attack (${sg(D.saveDC-8)})`):'')+`<optgroup label="Skills">${D.sk.map((x,i)=>o('sk:'+i,`${x[0]} (${sg(x[1])})`)).join('')}</optgroup><optgroup label="Saving throws">${D.saves.map((x,i)=>o('sv:'+i,`${x[0]} save (${sg(x[1])})`)).join('')}</optgroup><optgroup label="Ability checks">${AB.map(([k,n])=>o('ab:'+k,`${n} check (${sg(D.md[k])})`)).join('')}</optgroup>`+o('d20','Plain d20');
+    if([...$('aRoll').options].some(x=>x.value===prev))$('aRoll').value=prev}
+  // rests, log
+  $('aHdTxt').textContent=`Hit dice: ${D.lvl-p.hdUsed} of ${D.lvl} left (d${D.hd} each, plus Constitution ${sg(D.md.con)}). Spend them during a short rest to heal. A long rest restores everything and gives back ${Math.max(1,Math.floor(D.lvl/2))} hit ${Math.max(1,Math.floor(D.lvl/2))>1?'dice':'die'}.`;
+  $('aLvl').disabled=D.lvl>=20;$('aLvl').textContent=D.lvl>=20?'Level 20 reached':`Level up to ${D.lvl+1}`;
+  $('aLog').replaceChildren(...p.log.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+  const u=undo[undo.length-1];$('aUndo').disabled=!u;$('aUndo').textContent=u?'Undo: '+u.msg.slice(0,60)+(u.msg.length>60?'…':''):'Nothing to undo';
+}
+$('aSpell').onchange=slotOpts;
+$('aDmg').onclick=()=>act(p=>{const n=amt();if(n<=0)return no('Type an amount first.');const was=p.hp,soak=Math.min(p.temp,n),rest=n-soak;p.temp-=soak;
+  if(was===0){if(!rest)return `Temporary hit points absorbed ${soak} damage.`;p.ds[1]=Math.min(3,p.ds[1]+1);return `Took ${n} damage while at 0 hit points: one death save failure (${p.ds[1]} of 3).`+(p.ds[1]>=3?' You have died.':'')}
+  p.hp=Math.max(0,was-rest);let m=`Took ${n} damage`+(soak?`, ${soak} soaked by temporary hit points`:'')+`. Hit points ${p.hp} of ${D.hpMax}.`;
+  if(p.hp===0){if(rest-was>=D.hpMax){p.ds=[0,3];m+=' The damage left over equals your maximum: that is instant death.'}else{p.ds=[0,0];m+=' You drop to 0 and fall unconscious. Roll death saves on your turns.'}}
+  return m});
+$('aHeal').onclick=()=>act(p=>{const n=amt();if(n<=0)return no('Type an amount first.');if(p.hp>=D.hpMax)return no('You are already at full hit points.');const was=p.hp;p.hp=Math.min(D.hpMax,p.hp+n);if(was===0)p.ds=[0,0];return `Healed ${p.hp-was}. Hit points ${p.hp} of ${D.hpMax}.`+(was===0?' You are conscious again.':'')});
+$('aTemp').onclick=()=>act(p=>{const n=amt();if(n<0)return no('Type an amount first.');p.temp=n;return `Temporary hit points set to ${n}. They don't stack; a new batch replaces the old.`});
+$('aDsRoll').onclick=()=>act(p=>{if(p.hp>0)return no("You aren't at 0 hit points.");if(p.ds[1]>=3)return no('Your character has died.');if(p.ds[0]>=3)return no('You are already stable.');const r=roll(20);
+  if(r===20){p.hp=1;p.ds=[0,0];return 'Death save: natural 20! You regain 1 hit point and wake up.'}
+  if(r===1)p.ds[1]=Math.min(3,p.ds[1]+2);else if(r>=10)p.ds[0]++;else p.ds[1]++;
+  return `Death save: rolled ${r}, ${r===1?'two failures':r>=10?'a success':'a failure'}. Successes ${p.ds[0]} of 3, failures ${p.ds[1]} of 3.`+(p.ds[1]>=3?' You have died.':p.ds[0]>=3?' You are stable.':'')});
+$('aDsS').onclick=()=>act(p=>{if(p.hp>0)return no("You aren't at 0 hit points.");p.ds[0]=Math.min(3,p.ds[0]+1);return `Death save success marked: ${p.ds[0]} of 3.`+(p.ds[0]>=3?' You are stable.':'')});
+$('aDsF').onclick=()=>act(p=>{if(p.hp>0)return no("You aren't at 0 hit points.");p.ds[1]=Math.min(3,p.ds[1]+1);return `Death save failure marked: ${p.ds[1]} of 3.`+(p.ds[1]>=3?' You have died.':'')});
+$('aCast').onclick=()=>act(p=>{const v=$('aSpell').value;if(!v)return no('Choose a spell first.');const k=v[0],name=v.slice(2);
+  if(k==='c')return `Cast ${name}, a cantrip. No slot used.`;
+  if(k==='a'){if(p.arcUsed.includes(name))return no(`${name} is spent until your next long rest.`);p.arcUsed.push(name);return `Cast ${name} with Mystic Arcanum. It comes back after a long rest.`}
+  const sl=$('aSlot').value;if(!sl)return no('No spell slot is free at that level or higher. A rest brings them back.');const label=name||'a spell';
+  if(sl==='pact'){p.pact++;return `Cast ${label} with a ${ORD[D.pact.l-1]}-level pact slot. Pact slots left: ${D.pact.n-p.pact} of ${D.pact.n}.`}
+  const L=+sl;p.slots[L-1]++;return `Cast ${label} with a ${ORD[L-1]}-level slot${SP[name]&&SP[name].l<L?' (cast at a higher level)':''}. ${ORD[L-1]}-level slots left: ${D.slots[L-1]-p.slots[L-1]} of ${D.slots[L-1]}.`});
+$('aArc').onclick=()=>act(p=>{if(p.recov)return no('Arcane Recovery is used. It comes back after a long rest.');let b=Math.ceil(D.lvl/2);const got=[];for(let L=Math.min(5,D.slots.length);L>=1;L--){while(p.slots[L-1]>0&&L<=b){p.slots[L-1]--;b-=L;got.push(ORD[L-1])}}if(!got.length)return no('You have no used slots of 5th level or lower to recover.');p.recov=true;return `Arcane Recovery: regained ${got.length>1?'slots of level':'a slot of level'} ${got.join(', ')}. Once a day, after a short rest.`});
+$('aRes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=resFor().find(x=>x.k===(b.dataset.ru||b.dataset.rg));if(!r)return;
+  act(p=>{const used=p.res[r.k]||0;
+    if(b.dataset.ru){const n=+b.dataset.n,left=r.max-used;if(left<=0)return no(`No ${r.name} left. It comes back on a ${r.rest} rest.`);const take=Math.min(n,left);p.res[r.k]=used+take;return `Used ${take>1?take+' ':''}${r.name}. ${r.max-p.res[r.k]} of ${r.max} left.`}
+    if(!used)return no(`${r.name} is already full.`);p.res[r.k]=used-1;return `Regained one ${r.name}. ${r.max-p.res[r.k]} of ${r.max} left.`})};
+function d20(){const m=$('aMode').value,a=roll(20),b=roll(20);if(m==='n')return[a,`rolled ${a}`];const r=m==='a'?Math.max(a,b):Math.min(a,b);return[r,`rolled ${a} and ${b} with ${m==='a'?'advantage':'disadvantage'}, keeping ${r}`]}
+$('aRollBtn').onclick=()=>act(p=>{const v=$('aRoll').value;let name='d20',mod=0;
+  if(v==='i'){name='Initiative';mod=D.init}else if(v.startsWith('ab:')){name=ABN[v.slice(3)]+' check';mod=D.md[v.slice(3)]}else if(v.startsWith('sv:')){const x=D.saves[+v.slice(3)];name=x[0]+' saving throw';mod=x[1]}else if(v.startsWith('sk:')){const x=D.sk[+v.slice(3)];name=x[0];mod=x[1]}else if(v.startsWith('at:')){const a=D.atk[+v.slice(3)];name=a.n+' attack';mod=a.hit}else if(v==='spa'){name='Spell attack';mod=D.saveDC-8}
+  const [r,how]=d20();return `${name}: ${how}, ${say(mod)}, total ${r+mod}.`+(r===20?' Natural 20!':r===1?' Natural 1.':'')});
+$('aDmgRoll').onclick=()=>act(p=>{const v=$('aRoll').value;if(!v.startsWith('at:'))return no('Choose a weapon attack in What to roll first.');const a=D.atk[+v.slice(3)],crit=$('aCrit').checked;
+  if(a.dice==='1')return `${a.n} damage: ${Math.max(1,1+a.mod)} ${a.type}.`;
+  const [cnt,sides]=a.dice.split('d').map(Number);const rolls=Array.from({length:cnt*(crit?2:1)},()=>roll(sides));const sum=rolls.reduce((t,x)=>t+x,0);
+  return `${crit?'Critical hit! ':''}${a.n} damage: rolled ${rolls.join(' and ')}, ${say(a.mod)}, total ${Math.max(1,sum+a.mod)} ${a.type.replace(/ \(.*\)/,'')}.`});
+$('aShort').onclick=()=>act(p=>{const got=[];for(const r of resFor())if(r.rest==='short'&&p.res[r.k]){p.res[r.k]=0;got.push(r.name)}if(D.pact&&p.pact){p.pact=0;got.push('pact slots')}
+  return 'Short rest. '+(got.length?`Recovered: ${got.join(', ')}. `:'')+`${D.lvl-p.hdUsed} hit ${D.lvl-p.hdUsed===1?'die':'dice'} left; press Spend a hit die to heal.`+(D.cn==='Wizard'&&!p.recov?' Arcane Recovery is ready.':'')});
+$('aHd').onclick=()=>act(p=>{if(p.hdUsed>=D.lvl)return no('No hit dice left. A long rest gives some back.');if(p.hp>=D.hpMax)return no('You are already at full hit points.');const r=roll(D.hd),g=Math.max(0,r+D.md.con),was=p.hp;p.hdUsed++;p.hp=Math.min(D.hpMax,p.hp+g);if(was===0&&p.hp>0)p.ds=[0,0];
+  return `Hit die: rolled ${r} on a d${D.hd}, ${say(D.md.con)}, healed ${p.hp-was}. Hit points ${p.hp} of ${D.hpMax}. ${D.lvl-p.hdUsed} hit ${D.lvl-p.hdUsed===1?'die':'dice'} left.`});
+$('aLong').onclick=()=>act(p=>{if(p.ds[1]>=3)return no('Your character has died; a rest will not help. Undo, or talk to your DM.');const back=Math.min(p.hdUsed,Math.max(1,Math.floor(D.lvl/2)));p.hdUsed-=back;p.hp=D.hpMax;p.temp=0;p.slots=[0,0,0,0,0,0,0,0,0];p.pact=0;p.arcUsed=[];p.res={};p.ds=[0,0];p.recov=false;
+  return `Long rest. Hit points full at ${D.hpMax}, every spell slot and feature restored`+(back?`, ${back} hit ${back>1?'dice':'die'} back`:'')+'.'+(['Wizard','Cleric','Druid','Paladin'].includes(D.cn)?' You can change your prepared spells on the Build screen.':'')});
+$('aUndo').onclick=()=>{const u=undo.pop();if(!u)return tell('Nothing to undo.');cur().play=JSON.parse(u.snap);persist();renderAdv();tell('Undid: '+u.msg)};
+
+// ---------- level up ----------
+function luText(){
+  const con=D.md.con,avg=Math.max(1,D.hd/2+1+con)+D.dwarf,rg=Math.max(1,luRoll+con)+D.dwarf;
+  $('luHpTxt').textContent=`Each level gives d${D.hd} plus Constitution (${sg(con)})${D.dwarf?' plus 1 for Dwarven Toughness':''}. `+(luHP==='roll'?`You rolled ${luRoll}, so you gain ${rg} hit points.`:`Taking the average: you gain ${avg} hit points.`);
+}
+$('aLvl').onclick=()=>{
+  if(D.lvl>=20)return tell('You are already level 20.');
+  luOld={lvl:D.lvl,max:D.hpMax,hpo:$('hpo').value,prof:D.prof,slots:D.slots.join(),pact:D.pact?D.pact.n+':'+D.pact.l:''};
+  save();luSnap=getState();luHP='avg';luRoll=0;
+  $('level').value=D.lvl+1;compute();
+  const L=D.lvl,cn=D.cn,c=CL[cn],f=c.ft[L-1]||'';
+  const show={abil:f.includes(ASI),skills:(cn==='Bard'&&(L===3||L===10))||(cn==='Rogue'&&L===6),spells:!!c.cast};
+  const luS=subObj(cn,subName()),luSF=subFeats(luS,L).filter(x=>x.l===L),luF=luS?f.split(', ').filter(x=>!SUB_PLACE.test(x)).join(', '):f;
+  document.querySelectorAll('#f section[data-part]').forEach(sec=>{sec.hidden=!show[sec.dataset.part]});
+  document.body.classList.add('lu');$('luPanel').hidden=false;
+  $('luH').textContent=`Level up: ${D.name} reaches level ${L}`;
+  $('luNew').textContent=`New ${cn} features: ${luF||(luSF.length?'none from your class':'none at this level')}.`+(luSF.length?` New from ${luS.n}: ${luSF.map(x=>x.n+(x.d?' ('+x.d+')':'')).join('; ')}.`:'')+(D.prof>luOld.prof?` Proficiency bonus rises to ${sg(D.prof)}.`:'')+(D.slots.join()!==luOld.slots&&D.slots.length?` Spell slots now: ${D.slots.map((n,i)=>`${ORD[i]} ${n}`).join(', ')}.`:'')+(D.pact&&(D.pact.n+':'+D.pact.l)!==luOld.pact?` Pact slots now: ${D.pact.n} at ${ORD[D.pact.l-1]} level.`:'');
+  $('luSubIn').innerHTML=$('sub').innerHTML;$('luSubIn').value=$('sub').value;
+  $('luSubHint').textContent=SUBC[cn]&&L===SUBC[cn].lv?`You choose your ${SUBC[cn].t} at this level. Pick it from this menu; its features are explained on the Build screen afterwards.`:'Only change this if your subclass changed.';
+  const more=[];if(show.abil)more.push('Ability Score Improvement: add 2 points with the bonus sliders under Ability scores below, or take a feat and note it on the Build screen afterwards.');
+  if(show.skills)more.push('Expertise: tick Expertise on two more skills under Skills below.');
+  if(show.spells)more.push('Spells: new boxes may have appeared under Spells below. Fill them in.');
+  $('luMore').textContent=more.join(' ');
+  luText();location.hash='build';route();$('luH').focus();
+};
+$('luAvg').onclick=()=>{luHP='avg';luText()};
+$('luRoll').onclick=()=>{luHP='roll';luRoll=roll(D.hd);luText()};
+function exitLU(){document.body.classList.remove('lu');$('luPanel').hidden=true;document.querySelectorAll('#f section[data-part]').forEach(sec=>{sec.hidden=false})}
+function cancelLU(){if(!luSnap)return;const s0=luSnap;luSnap=null;$('f').reset();setState(s0);compute();exitLU()}
+$('luCancel').onclick=()=>{cancelLU();location.hash='adventure';route();$('advH').focus();tell('Level up cancelled. Nothing changed.')};
+$('luDone').onclick=()=>{
+  const con=D.md.con,avg=Math.max(1,D.hd/2+1+con)+D.dwarf,gain=luHP==='roll'?Math.max(1,luRoll+con)+D.dwarf:avg;
+  if(luHP==='roll'||luOld.hpo)$('hpo').value=String((+luOld.hpo||luOld.max)+gain);
+  luSnap=null;compute();exitLU();
+  const p=P(),up=D.hpMax-luOld.max;p.hp=Math.min(D.hpMax,p.hp+Math.max(0,up));
+  const msg=`Reached level ${D.lvl}! Hit point maximum ${D.hpMax} (up ${up}).`+(CL[D.cn].ft[D.lvl-1]?` New: ${CL[D.cn].ft[D.lvl-1]}.`:'');
+  p.log.unshift(msg);undo.length=0;persist();location.hash='adventure';route();$('advH').focus();tell(msg);
+};
+
+function init0(){$('cls').value='Fighter';$('race').value='Human';$('bg').value='Soldier';$('align').value='Neutral good';$('w1').value='Longsword';$('armor').value='Chain mail';$('shield').checked=true;$('fx2').selectedIndex=2;applyScores([15,14,13,12,10,8]);classChanged();compute()}
+boot();
+}
+</script>
+</body>
+</html>
