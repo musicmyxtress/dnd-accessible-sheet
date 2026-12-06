@@ -258,6 +258,7 @@ body.lu .base{display:none!important}
 <div class="who" id="aName"></div>
 <div class="line" id="aLine"></div>
 <div class="stats" id="aStats"></div>
+<label for="aDice">Dice</label><select id="aDice"><option value="v">Virtual: the site rolls for me</option><option value="p">Physical: I roll my own, the site tells me what to roll</option></select>
 <p class="hint">Passive scores are what your DM uses when you don't roll: 10 plus your skill bonus. Add 5 when you have advantage, take 5 off for disadvantage.</p>
 <p id="aSay" class="say" role="status" aria-live="polite"></p>
 </section>
@@ -275,7 +276,7 @@ body.lu .base{display:none!important}
 <p id="aSpInfo">Choose a spell to hear what it does and what to roll.</p>
 <div class="row" style="margin-top:10px"><button type="button" id="aCast" class="main">Cast</button><button type="button" id="aSpAtk" hidden>Roll spell attack</button><button type="button" id="aSpDmg" hidden>Roll damage</button><button type="button" id="aArc" hidden>Arcane Recovery</button></div>
 <div class="grid" style="margin-top:10px"><div><label for="aSpMode">Spell attacks and concentration saves roll with</label><select id="aSpMode"><option value="n">Normal roll</option><option value="a">Advantage</option><option value="d">Disadvantage</option></select></div><div><label class="row" style="margin:0;font-weight:400;min-height:44px"><input type="checkbox" id="aSpCrit"> Spell critical hit (doubles the dice)</label></div></div>
-<div id="aConc" hidden><h3>Concentration</h3><p id="aConcTxt"></p><div class="row"><button type="button" id="aConcRoll">Roll concentration save</button><button type="button" id="aConcEnd">End concentration</button></div></div>
+<div id="aConc" hidden><h3>Concentration</h3><p id="aConcTxt"></p><div class="row"><button type="button" id="aConcRoll">Roll concentration save</button><button type="button" id="aConcKeep" hidden>I kept concentration</button><button type="button" id="aConcEnd">End concentration</button></div></div>
 <p class="hint" id="aSpNote"></p>
 </section>
 <section id="aResSec" aria-labelledby="aResH">
@@ -286,7 +287,7 @@ body.lu .base{display:none!important}
 <h2 id="aRollH">Roll dice</h2>
 <div class="grid"><div><label for="aRoll">What to roll</label><select id="aRoll"></select></div><div><label for="aMode">Roll with</label><select id="aMode"><option value="n">Normal roll</option><option value="a">Advantage</option><option value="d">Disadvantage</option></select></div></div>
 <div class="row" style="margin-top:10px"><button type="button" id="aRollBtn" class="main">Roll</button><button type="button" id="aDmgRoll">Roll weapon damage</button><label class="row" style="margin:0;font-weight:400;min-height:44px"><input type="checkbox" id="aCrit"> Critical hit</label></div>
-<p class="hint">Roll weapon damage uses the weapon chosen in What to roll.</p>
+<p class="hint">Weapon damage uses the weapon chosen in What to roll.</p>
 </section>
 <section aria-labelledby="aRestH">
 <h2 id="aRestH">Rest and level up</h2>
@@ -1279,12 +1280,22 @@ function renderAdv(){
     if([...$('aRoll').options].some(x=>x.value===prev))$('aRoll').value=prev}
   // rests, log
   $('aHdTxt').textContent=`Hit dice: ${D.lvl-p.hdUsed} of ${D.lvl} left (d${D.hd} each, plus Constitution ${sg(D.md.con)}). Spend them during a short rest to heal. A long rest restores everything and gives back ${Math.max(1,Math.floor(D.lvl/2))} hit ${Math.max(1,Math.floor(D.lvl/2))>1?'dice':'die'}.`;
+  diceUI();
   $('aLvl').disabled=D.lvl>=20;$('aLvl').textContent=D.lvl>=20?'Level 20 reached':`Level up to ${D.lvl+1}`;
   $('aLog').replaceChildren(...p.log.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
   const u=undo[undo.length-1];$('aUndo').disabled=!u;$('aUndo').textContent=u?'Undo: '+u.msg.slice(0,60)+(u.msg.length>60?'…':''):'Nothing to undo';
 }
 // ---------- spell guide: what a spell does and what to roll ----------
 let lastCast=null;
+// Physical dice: buttons say what to roll instead of rolling. Stored on the device, shared by every character.
+const phys=()=>store.dice==='p';
+const d20How=(mod,m)=>(m==='a'?'roll two d20s and keep the higher':m==='d'?'roll two d20s and keep the lower':'roll a d20')+', '+say(mod);
+function diceUI(){const ph=phys(),p=P();$('aDice').value=ph?'p':'v';
+  $('aRollBtn').textContent=ph?'Tell me what to roll':'Roll';$('aDmgRoll').textContent=ph?'Weapon damage: what to roll':'Roll weapon damage';
+  $('aDsRoll').textContent=ph?'Death save: what to roll':'Roll a death save';$('aConcRoll').textContent=ph?'Concentration save: what to roll':'Roll concentration save';
+  $('aSpAtk').textContent=ph?'Spell attack: what to roll':'Roll spell attack';$('aConcKeep').hidden=!(ph&&p.conc&&p.concDC)}
+$('aDice').onchange=()=>{store.dice=$('aDice').value;persist();renderAdv();tell(phys()?'Physical dice. The roll buttons now tell you what to roll. For a hit die, type your roll in Amount first.':'Virtual dice. The site rolls for you.')};
+$('aConcKeep').onclick=()=>act(p=>{if(!p.conc||!p.concDC)return no('No concentration save is due.');p.concDC=0;return `You kept concentrating on ${p.conc}.`});
 const unab=s=>s.replace(/(\d+) (min|hr)\b/g,(m,n,u)=>`${n} ${u==='min'?'minute':'hour'}${n>1?'s':''}`).replace(/-ft\b/g,'-foot').replace(/ ft\b/g,' feet');
 const spCM=()=>D.cast?D.md[D.cast]:0;
 const spSave=s=>s.ro.find(t=>/^(str|dex|con|int|wis|cha)/.test(t));
@@ -1327,15 +1338,20 @@ function spInfoUpd(){
   $('aSpInfo').textContent=!$('aSpell').value?'Choose a spell to hear what it does and what to roll.':s?spGuide(name,spLevel(name),true):'No details for this one; check your book.';
   const atk=s&&(s.ro.includes('atk')||s.ro.includes('matk')),P2=s&&spParts(name,0);
   $('aSpAtk').hidden=!atk;$('aSpDmg').hidden=!P2;
-  if(P2)$('aSpDmg').textContent={heal:'Roll healing',temp:'Roll temporary hit points',pool:'Roll the hit point pool'}[P2.kind]||'Roll damage';
+  if(P2)$('aSpDmg').textContent=phys()?({heal:'Healing',temp:'Temporary hit points',pool:'Hit point pool'}[P2.kind]||'Damage')+': what to roll':({heal:'Roll healing',temp:'Roll temporary hit points',pool:'Roll the hit point pool'}[P2.kind]||'Roll damage');
 }
 $('aSpell').onchange=()=>{slotOpts();spInfoUpd()};
 $('aSlot').onchange=()=>{lastCast=null;spInfoUpd()};
-$('aSpAtk').onclick=()=>act(p=>{const name=spSel();if(!name)return no('Choose a spell first.');const [r,how]=d20($('aSpMode').value),mod=D.saveDC-8;
+$('aSpAtk').onclick=()=>act(p=>{const name=spSel();if(!name)return no('Choose a spell first.');const mod=D.saveDC-8;if(phys())return no(`${name} spell attack: ${d20How(mod,$('aSpMode').value)}.`);const [r,how]=d20($('aSpMode').value);
   if(r===20)$('aSpCrit').checked=true;
   return `${name} spell attack: ${how}, ${say(mod)}, total ${r+mod}.`+(r===20?' Natural 20! Spell critical hit is now ticked for the damage roll.':r===1?' Natural 1: a miss.':'')});
 $('aSpDmg').onclick=()=>act(p=>{const name=spSel(),s=SI[name];if(!s)return no('Choose a spell first.');const L=spLevel(name),P2=spParts(name,L);if(!P2)return no(`${name} has nothing to roll.`);
   const canCrit=s.ro.some(t=>t==='atk'||t==='matk'||t==='hit'),crit=canCrit&&$('aSpCrit').checked;$('aSpCrit').checked=false;
+  if(phys()){const sv=spSave(s),lab={heal:'healing',temp:'temporary hit points',pool:'hit point pool'}[P2.kind]||'damage',ps=P2.parts.map(q=>({...q,n:q.n*(crit?2:1)}));
+    let m=`${name} ${lab}${L?` at ${ORD[L-1]} level`:''}${crit?', critical hit with the dice doubled':''}: ${ps.some(q=>q.s)?'roll ':''}${ps.map(dTxt).join(', then ')}.`;
+    if(P2.kind==='dmg'&&sv&&sv.endsWith('h'))m+=' Half on a successful save.';
+    if(P2.kind==='heal'||P2.kind==='temp')m+=` To give it to yourself, type the total in Amount and press ${P2.kind==='heal'?'Heal':'Set temporary hit points'}.`;
+    return no(m)}
   let total=0;const bits=P2.parts.map(q=>{const n=q.n*(crit?2:1),each=[];
     for(let i=0;i<q.k;i++){const r=Array.from({length:n},()=>roll(q.s));each.push({r,t:r.reduce((a,b)=>a+b,0)+q.b})}
     const sum=each.reduce((a,e)=>a+e.t,0);total+=sum;const ty=q.type?' '+q.type:'';
@@ -1346,7 +1362,9 @@ $('aSpDmg').onclick=()=>act(p=>{const name=spSel(),s=SI[name];if(!s)return no('C
   if(P2.kind==='dmg'&&sv&&sv.endsWith('h'))m+=` Half on a successful save: ${Math.floor(total/2)}.`;
   if(P2.kind==='heal'||P2.kind==='temp'){$('aAmt').value=total;m+=` ${total} is in the Amount box: press ${P2.kind==='heal'?'Heal':'Set temporary hit points'} to give it to yourself.`}
   return m});
-$('aConcRoll').onclick=()=>act(p=>{if(!p.conc)return no('You are not concentrating on a spell.');const sv=D.saves.find(x=>x[0]==='Constitution')[1],[r,how]=d20($('aSpMode').value),t=r+sv,dc=p.concDC;
+$('aConcRoll').onclick=()=>act(p=>{if(!p.conc)return no('You are not concentrating on a spell.');const sv=D.saves.find(x=>x[0]==='Constitution')[1];
+  if(phys())return no(`Concentration save for ${p.conc}: ${d20How(sv,$('aSpMode').value)}.`+(p.concDC?` You need ${p.concDC} or more. If you make it, press I kept concentration; if not, press End concentration.`:''));
+  const [r,how]=d20($('aSpMode').value),t=r+sv,dc=p.concDC;
   const head=`Concentration save for ${p.conc}${dc?`, DC ${dc}`:''}: ${how}, ${say(sv)}, total ${t}.`;if(!dc)return head;p.concDC=0;
   if(t>=dc)return head+` You keep concentrating on ${p.conc}.`;const was=p.conc;p.conc='';return head+` Failed: ${was} ends.`});
 $('aConcEnd').onclick=()=>act(p=>{if(!p.conc)return no('You are not concentrating on a spell.');const was=p.conc;p.conc='';p.concDC=0;return `You stop concentrating. ${was} ends.`});
@@ -1355,11 +1373,12 @@ $('aDmg').onclick=()=>act(p=>{const n=amt();if(n<=0)return no('Type an amount fi
   p.hp=Math.max(0,was-rest);let m=`Took ${n} damage`+(soak?`, ${soak} soaked by temporary hit points`:'')+`. Hit points ${p.hp} of ${D.hpMax}.`;
   if(p.hp===0){if(rest-was>=D.hpMax){p.ds=[0,3];m+=' The damage left over equals your maximum: that is instant death.'}else{p.ds=[0,0];m+=' You drop to 0 and fall unconscious. Roll death saves on your turns.'}}
   if(p.conc){if(p.hp===0){m+=` Your concentration on ${p.conc} ends.`;p.conc='';p.concDC=0}
-    else{p.concDC=Math.max(10,Math.floor(n/2));m+=` You are concentrating on ${p.conc}: make a Constitution saving throw, DC ${p.concDC}. Use Roll concentration save in the spell section.`}}
+    else{p.concDC=Math.max(10,Math.floor(n/2));m+=` You are concentrating on ${p.conc}: make a Constitution saving throw, DC ${p.concDC}. Use the concentration save button in the spell section.`}}
   return m});
 $('aHeal').onclick=()=>act(p=>{const n=amt();if(n<=0)return no('Type an amount first.');if(p.hp>=D.hpMax)return no('You are already at full hit points.');const was=p.hp;p.hp=Math.min(D.hpMax,p.hp+n);if(was===0)p.ds=[0,0];return `Healed ${p.hp-was}. Hit points ${p.hp} of ${D.hpMax}.`+(was===0?' You are conscious again.':'')});
 $('aTemp').onclick=()=>act(p=>{const n=amt();if(n<0)return no('Type an amount first.');p.temp=n;return `Temporary hit points set to ${n}. They don't stack; a new batch replaces the old.`});
-$('aDsRoll').onclick=()=>act(p=>{if(p.hp>0)return no("You aren't at 0 hit points.");if(p.ds[1]>=3)return no('Your character has died.');if(p.ds[0]>=3)return no('You are already stable.');const r=roll(20);
+$('aDsRoll').onclick=()=>act(p=>{if(p.hp>0)return no("You aren't at 0 hit points.");if(p.ds[1]>=3)return no('Your character has died.');if(p.ds[0]>=3)return no('You are already stable.');
+  if(phys())return no('Death save: roll a d20. 10 or higher is a success, 9 or lower a failure, then press Mark a success or Mark a failure. A 1 counts as two failures, so mark a failure twice. A 20 brings you back: type 1 in Amount and press Heal.');const r=roll(20);
   if(r===20){p.hp=1;p.ds=[0,0];return 'Death save: natural 20! You regain 1 hit point and wake up.'}
   if(r===1)p.ds[1]=Math.min(3,p.ds[1]+2);else if(r>=10)p.ds[0]++;else p.ds[1]++;
   return `Death save: rolled ${r}, ${r===1?'two failures':r>=10?'a success':'a failure'}. Successes ${p.ds[0]} of 3, failures ${p.ds[1]} of 3.`+(p.ds[1]>=3?' You have died.':p.ds[0]>=3?' You are stable.':'')});
@@ -1382,15 +1401,19 @@ $('aRes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=re
 function d20(m=$('aMode').value){const a=roll(20),b=roll(20);if(m==='n')return[a,`rolled ${a}`];const r=m==='a'?Math.max(a,b):Math.min(a,b);return[r,`rolled ${a} and ${b} with ${m==='a'?'advantage':'disadvantage'}, keeping ${r}`]}
 $('aRollBtn').onclick=()=>act(p=>{const v=$('aRoll').value;let name='d20',mod=0;
   if(v==='i'){name='Initiative';mod=D.init}else if(v.startsWith('ab:')){name=ABN[v.slice(3)]+' check';mod=D.md[v.slice(3)]}else if(v.startsWith('sv:')){const x=D.saves[+v.slice(3)];name=x[0]+' saving throw';mod=x[1]}else if(v.startsWith('sk:')){const x=D.sk[+v.slice(3)];name=x[0];mod=x[1]}else if(v.startsWith('at:')){const a=D.atk[+v.slice(3)];name=a.n+' attack';mod=a.hit}else if(v==='spa'){name='Spell attack';mod=D.saveDC-8}
+  if(phys())return no(`${name}: ${d20How(mod,$('aMode').value)}.`);
   const [r,how]=d20();return `${name}: ${how}, ${say(mod)}, total ${r+mod}.`+(r===20?' Natural 20!':r===1?' Natural 1.':'')});
 $('aDmgRoll').onclick=()=>act(p=>{const v=$('aRoll').value;if(!v.startsWith('at:'))return no('Choose a weapon attack in What to roll first.');const a=D.atk[+v.slice(3)],crit=$('aCrit').checked;
   if(a.dice==='1')return `${a.n} damage: ${Math.max(1,1+a.mod)} ${a.type}.`;
-  const [cnt,sides]=a.dice.split('d').map(Number);const rolls=Array.from({length:cnt*(crit?2:1)},()=>roll(sides));const sum=rolls.reduce((t,x)=>t+x,0);
+  const [cnt,sides]=a.dice.split('d').map(Number);
+  if(phys())return no(`${a.n} damage: roll ${cnt*(crit?2:1)}d${sides}, ${say(a.mod)}, ${a.type.replace(/ \(.*\)/,'')}${crit?'. Critical hit, so the dice are doubled':''}.`);
+  const rolls=Array.from({length:cnt*(crit?2:1)},()=>roll(sides));const sum=rolls.reduce((t,x)=>t+x,0);
   return `${crit?'Critical hit! ':''}${a.n} damage: rolled ${rolls.join(' and ')}, ${say(a.mod)}, total ${Math.max(1,sum+a.mod)} ${a.type.replace(/ \(.*\)/,'')}.`});
 $('aShort').onclick=()=>act(p=>{const got=[];for(const r of resFor())if(r.rest==='short'&&p.res[r.k]){p.res[r.k]=0;got.push(r.name)}if(D.pact&&p.pact){p.pact=0;got.push('pact slots')}
   return 'Short rest. '+(got.length?`Recovered: ${got.join(', ')}. `:'')+`${D.lvl-p.hdUsed} hit ${D.lvl-p.hdUsed===1?'die':'dice'} left; press Spend a hit die to heal.`+(D.cn==='Wizard'&&!p.recov?' Arcane Recovery is ready.':'')});
-$('aHd').onclick=()=>act(p=>{if(p.hdUsed>=D.lvl)return no('No hit dice left. A long rest gives some back.');if(p.hp>=D.hpMax)return no('You are already at full hit points.');const r=roll(D.hd),g=Math.max(0,r+D.md.con),was=p.hp;p.hdUsed++;p.hp=Math.min(D.hpMax,p.hp+g);if(was===0&&p.hp>0)p.ds=[0,0];
-  return `Hit die: rolled ${r} on a d${D.hd}, ${say(D.md.con)}, healed ${p.hp-was}. Hit points ${p.hp} of ${D.hpMax}. ${D.lvl-p.hdUsed} hit ${D.lvl-p.hdUsed===1?'die':'dice'} left.`});
+$('aHd').onclick=()=>act(p=>{if(p.hdUsed>=D.lvl)return no('No hit dice left. A long rest gives some back.');if(p.hp>=D.hpMax)return no('You are already at full hit points.');
+  let r=0,g;if(phys()){if($('aAmt').value.trim()==='')return no(`Roll a d${D.hd}, ${say(D.md.con)}. Type your total in Amount, then press Spend a hit die again.`);g=Math.max(0,amt())}else{r=roll(D.hd);g=Math.max(0,r+D.md.con)}const was=p.hp;p.hdUsed++;p.hp=Math.min(D.hpMax,p.hp+g);if(was===0&&p.hp>0)p.ds=[0,0];
+  return `Hit die: ${phys()?`you rolled ${g} in total`:`rolled ${r} on a d${D.hd}, ${say(D.md.con)}`}, healed ${p.hp-was}. Hit points ${p.hp} of ${D.hpMax}. ${D.lvl-p.hdUsed} hit ${D.lvl-p.hdUsed===1?'die':'dice'} left.`});
 $('aLong').onclick=()=>act(p=>{if(p.ds[1]>=3)return no('Your character has died; a rest will not help. Undo, or talk to your DM.');const back=Math.min(p.hdUsed,Math.max(1,Math.floor(D.lvl/2)));p.hdUsed-=back;p.hp=D.hpMax;p.temp=0;p.slots=[0,0,0,0,0,0,0,0,0];p.pact=0;p.arcUsed=[];p.res={};p.ds=[0,0];p.recov=false;p.conc='';p.concDC=0;
   return `Long rest. Hit points full at ${D.hpMax}, every spell slot and feature restored`+(back?`, ${back} hit ${back>1?'dice':'die'} back`:'')+'.'+(['Wizard','Cleric','Druid','Paladin'].includes(D.cn)?' You can change your prepared spells on the Build screen.':'')});
 $('aUndo').onclick=()=>{const u=undo.pop();if(!u)return tell('Nothing to undo.');cur().play=JSON.parse(u.snap);persist();renderAdv();tell('Undid: '+u.msg)};
