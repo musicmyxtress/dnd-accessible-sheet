@@ -258,6 +258,7 @@ body.lu .base{display:none!important}
 <div class="who" id="aName"></div>
 <div class="line" id="aLine"></div>
 <div class="stats" id="aStats"></div>
+<p class="hint">Passive scores are what your DM uses when you don't roll: 10 plus your skill bonus. Add 5 when you have advantage, take 5 off for disadvantage.</p>
 <p id="aSay" class="say" role="status" aria-live="polite"></p>
 </section>
 <section aria-labelledby="aDmgH">
@@ -270,7 +271,11 @@ body.lu .base{display:none!important}
 <h2 id="aSpH">Cast a spell</h2>
 <p id="aSlots"></p>
 <div class="grid"><div><label for="aSpell">Spell</label><select id="aSpell"></select></div><div><label for="aSlot">Spell slot</label><select id="aSlot"></select></div></div>
-<div class="row" style="margin-top:10px"><button type="button" id="aCast" class="main">Cast</button><button type="button" id="aArc" hidden>Arcane Recovery</button></div>
+<h3>About this spell</h3>
+<p id="aSpInfo">Choose a spell to hear what it does and what to roll.</p>
+<div class="row" style="margin-top:10px"><button type="button" id="aCast" class="main">Cast</button><button type="button" id="aSpAtk" hidden>Roll spell attack</button><button type="button" id="aSpDmg" hidden>Roll damage</button><button type="button" id="aArc" hidden>Arcane Recovery</button></div>
+<div class="grid" style="margin-top:10px"><div><label for="aSpMode">Spell attacks and concentration saves roll with</label><select id="aSpMode"><option value="n">Normal roll</option><option value="a">Advantage</option><option value="d">Disadvantage</option></select></div><div><label class="row" style="margin:0;font-weight:400;min-height:44px"><input type="checkbox" id="aSpCrit"> Spell critical hit (doubles the dice)</label></div></div>
+<div id="aConc" hidden><h3>Concentration</h3><p id="aConcTxt"></p><div class="row"><button type="button" id="aConcRoll">Roll concentration save</button><button type="button" id="aConcEnd">End concentration</button></div></div>
 <p class="hint" id="aSpNote"></p>
 </section>
 <section id="aResSec" aria-labelledby="aResH">
@@ -390,6 +395,367 @@ const SPD=[
 "Animal Shapes:d;Antimagic Field:cw;Antipathy/Sympathy:dw;Clone:w;Control Weather:cdw;Demiplane:kw;Dominate Monster:bskw;Earthquake:cds;Feeblemind:bdkw;Glibness:bk;Holy Aura:c;Incendiary Cloud:sw;Maze:w;Mind Blank:bw;Power Word Stun:bskw;Sunburst:dsw",
 "Astral Projection:ckw;Foresight:bdkw;Gate:csw;Imprisonment:kw;Mass Heal:c;Meteor Swarm:sw;Power Word Kill:bskw;Prismatic Wall:w;Shapechange:dw;Storm of Vengeance:d;Time Stop:sw;True Polymorph:bkw;True Resurrection:cd;Weird:w;Wish:s"];
 const SP={};SPD.forEach((s,l)=>s.split(';').forEach(e=>{const[n,c]=e.split(':');SP[n]={l,c}}));
+// Spell guide: name|casting time (A action, B bonus, R reaction; " r" = ritual)|range|duration (C = concentration)|what to roll (atk ranged attack, matk melee attack, hit = extra weapon damage, save ability; h = half on success, ! = damage either way)|dice (heal/temp/pool prefix, Kx = K separate rolls, +m = spellcasting modifier)|per slot level above base (+1d6, +1x, +5, /2 = per two levels)|what it does
+const SPI=`Acid Splash|A|60 ft|Inst|dex|1d6 acid||Acid hits one creature, or two creatures within 5 feet of each other.
+Blade Ward|A|Self|1 round||||You resist bludgeoning, piercing and slashing damage from weapon attacks until the end of your next turn.
+Chill Touch|A|120 ft|1 round|atk|1d8 necrotic||A ghostly hand grips the target. It can't regain hit points until the start of your next turn, and an undead target also has disadvantage attacking you.
+Dancing Lights|A|120 ft|C 1 min||||Up to four torch-bright floating lights, or one glowing humanoid shape. Move them up to 60 feet as a bonus action.
+Druidcraft|A|30 ft|Inst||||Small nature tricks: predict tomorrow's weather, make a flower bloom, create a harmless sensory effect, or light or snuff a small flame.
+Eldritch Blast|A|120 ft|Inst|atk|1x1d10 force||A crackling beam. At levels 5, 11 and 17 you fire an extra beam; each beam is its own attack roll and can pick a different target.
+Fire Bolt|A|120 ft|Inst|atk|1d10 fire||A mote of fire hits one creature or object. Unattended flammable objects catch fire.
+Friends|A|Self|C 1 min||||Advantage on Charisma checks toward one creature that isn't hostile. When the spell ends, it knows you charmed it and may turn hostile.
+Guidance|A|Touch|C 1 min||||A willing creature adds 1d4 to one ability check of its choice before the spell ends.
+Light|A|Touch|1 hr||||An object you touch shines bright light 20 feet out and dim light 20 feet beyond. A hostile creature holding it can make a Dexterity save to avoid it.
+Mage Hand|A|30 ft|1 min||||A floating spectral hand that lifts up to 10 pounds, opens doors and containers, or pours out a vial. It can't attack or use magic items.
+Mending|1 min|Touch|Inst||||Repairs one break or tear no bigger than a foot, such as a snapped chain link or a torn cloak.
+Message|A|120 ft|1 round||||Whisper a message to a creature you point at. Only it hears, and it can whisper back. Thin metal, stone or wood blocks it.
+Minor Illusion|A|30 ft|1 min||||Create a sound, or a still image no bigger than a 5-foot cube. A creature that studies it can use an Investigation check against your spell save DC to see through it.
+Poison Spray|A|10 ft|Inst|con|1d12 poison||A puff of toxic gas at one creature you can see.
+Prestidigitation|A|10 ft|1 hr||||Harmless minor magic: a sensory effect, light or snuff a candle, clean or soil something small, chill or warm food, or make a small mark or trinket.
+Produce Flame|A|Self|10 min|atk|1d8 fire||A flame in your hand lights 10 feet around you. You can hurl it up to 30 feet as an attack, which ends the spell.
+Ray of Frost|A|60 ft|Inst|atk|1d8 cold||An icy beam. On a hit, the target's speed drops by 10 feet until the start of your next turn.
+Resistance|A|Touch|C 1 min||||A willing creature adds 1d4 to one saving throw of its choice before the spell ends.
+Sacred Flame|A|60 ft|Inst|dex|1d8 radiant||Radiance falls on a creature you can see. Cover doesn't help against this save.
+Shillelagh|B|Touch|1 min||||Your club or quarterstaff uses your spellcasting ability for attack and damage rolls, and its damage die becomes a d8. Roll it as your weapon attack.
+Shocking Grasp|A|Touch|Inst|matk|1d8 lightning||You have advantage if the target wears metal armor. On a hit, it can't take reactions until the start of its next turn.
+Spare the Dying|A|Touch|Inst||||A living creature at 0 hit points becomes stable. Doesn't work on undead or constructs.
+Thaumaturgy|A|30 ft|1 min||||A small sign of divine power: a booming voice, flickering flames, tremors, a sound, a door flung open, or changed eye color.
+Thorn Whip|A|30 ft|Inst|matk|1d6 piercing||A thorny vine lashes one creature. If it is Large or smaller, you pull it up to 10 feet toward you.
+True Strike|A|30 ft|C 1 round||||You read one creature's defenses: advantage on your first attack roll against it on your next turn.
+Vicious Mockery|A|60 ft|Inst|wis|1d4 psychic||Insults laced with magic. On a failed save, the target also has disadvantage on its next attack roll before the end of its next turn.
+Mind Sliver|A|60 ft|Inst|int|1d6 psychic||On a failed save, the target also subtracts 1d4 from the next saving throw it makes before the end of your next turn.
+Alarm|1 min r|30 ft|8 hr||||Wards a door, window or area up to a 20-foot cube. When a creature you didn't name enters, you get a mental ping or an audible bell.
+Animal Friendship|A|30 ft|24 hr|wis|||Charms a beast with Intelligence 3 or lower. One more beast per slot level above 1st.
+Armor of Agathys|A|Self|1 hr||temp 5|+5|You gain temporary hit points. While you have them, any creature that hits you with a melee attack takes 5 cold damage, plus 5 more per slot level above 1st.
+Arms of Hadar|A|Self, 10-ft radius|Inst|strh|2d6 necrotic|+1d6|Dark tendrils hit every creature within 10 feet of you. On a failed save, a creature also can't take reactions until its next turn.
+Bane|A|30 ft|C 1 min|cha|||Up to three creatures that fail subtract 1d4 from attack rolls and saving throws. One more target per slot level above 1st.
+Bless|A|30 ft|C 1 min||||Up to three creatures add 1d4 to attack rolls and saving throws. One more target per slot level above 1st.
+Burning Hands|A|Self, 15-ft cone|Inst|dexh|3d6 fire|+1d6|A sheet of flame from your fingertips hits every creature in the cone. Unattended flammable objects catch fire.
+Charm Person|A|30 ft|1 hr|wis|||A humanoid treats you as a friendly acquaintance. It has advantage on the save if you or your allies are fighting it, and knows it was charmed afterward. One more target per slot level above 1st.
+Chromatic Orb|A|90 ft|Inst|atk|3d8 of the type you choose|+1d8|Hurl a sphere of energy: acid, cold, fire, lightning, poison or thunder, your choice. Needs a 50-gold diamond.
+Color Spray|A|Self, 15-ft cone|1 round||pool 6d10|+2d10|Roll the dice: creatures in the cone, lowest current hit points first, are blinded until the end of your next turn until the total runs out.
+Command|A|60 ft|1 round|wis|||Speak a one-word command such as Approach, Drop, Flee, Grovel or Halt. On a failed save, the target obeys on its next turn. One more target per slot level above 1st.
+Compelled Duel|B|30 ft|C 1 min|wis|||The target has disadvantage attacking anyone but you, and must save again to move more than 30 feet away from you.
+Comprehend Languages|A r|Self|1 hr||||You understand any spoken language you hear, and any written language you touch at a minute per page. Doesn't decode secret codes or glyphs.
+Create or Destroy Water|A|30 ft|Inst||||Create or destroy up to 10 gallons of water, more with higher slots, or make rain or clear fog in a 30-foot cube.
+Cure Wounds|A|Touch|Inst||heal 1d8+m|+1d8|A creature you touch regains hit points. No effect on undead or constructs.
+Detect Evil and Good|A|Self|C 10 min||||You sense aberrations, celestials, elementals, fey, fiends and undead within 30 feet, and places that are consecrated or desecrated.
+Detect Magic|A r|Self|C 10 min||||You sense magic within 30 feet, and can use your action to see a faint aura around it and learn its school.
+Detect Poison and Disease|A r|Self|C 10 min||||You sense poisons, poisonous creatures and diseases within 30 feet and know what kind they are.
+Disguise Self|A|Self|1 hr||||Change how you look, clothes and gear included. Touch reveals it, and an Investigation check against your DC sees through it.
+Dissonant Whispers|A|60 ft|Inst|wish|3d6 psychic|+1d6|A discordant melody only the target hears. On a failed save it must use its reaction to move as far from you as it can. On a success it takes half and doesn't flee.
+Divine Favor|B|Self|C 1 min|hit|1d4 radiant||Your weapon attacks deal extra radiant damage on a hit.
+Ensnaring Strike|B|Self|C 1 min|str|1d6 piercing|+1d6|Your next weapon hit makes thorny vines grab the target. On a failed save it is restrained and takes the damage at the start of each of its turns. It can use an action to try a Strength check against your DC to escape.
+Entangle|A|90 ft|C 1 min|str|||Grasping weeds fill a 20-foot square and make it difficult terrain. Creatures there that fail are restrained; they can use an action to try a Strength check to break free.
+Expeditious Retreat|B|Self|C 10 min||||You Dash now, and can Dash as a bonus action on each of your turns.
+Faerie Fire|A|60 ft|C 1 min|dex|||Creatures and objects in a 20-foot cube that fail glow. Attacks against them have advantage, and they can't be invisible.
+False Life|A|Self|1 hr||temp 1d4+4|+5|You gain temporary hit points.
+Feather Fall|R|60 ft|1 min||||Use when you or up to five creatures fall: they drift down 60 feet per round and take no falling damage.
+Find Familiar|1 hr r|10 ft|Until dispelled||||A spirit animal familiar such as a cat, owl or bat. You can see and hear through its senses, and it can deliver your touch spells.
+Fog Cloud|A|120 ft|C 1 hr||||A 20-foot-radius sphere of thick fog that blocks vision. The radius grows 20 feet per slot level above 1st. A strong wind clears it.
+Goodberry|A|Touch|Inst||||Up to ten berries appear. Eating one restores 1 hit point and feeds a creature for a day. They last 24 hours.
+Grease|A|60 ft|1 min|dex|||A 10-foot square becomes slippery difficult terrain. Creatures there when it appears, or that enter or end a turn there, fall prone on a failed save.
+Guiding Bolt|A|120 ft|1 round|atk|4d6 radiant|+1d6|A flash of light. On a hit, the next attack roll against the target before the end of your next turn has advantage.
+Hail of Thorns|B|Self|C 1 min|dexh|1d10 piercing|+1d10|Your next ranged weapon hit bursts into thorns. The target and every creature within 5 feet of it make the save.
+Healing Word|B|60 ft|Inst||heal 1d4+m|+1d4|A creature you can see regains hit points. Great for getting a downed ally back up from a distance.
+Hellish Rebuke|R|60 ft|Inst|dexh|2d10 fire|+1d10|Use when a creature you can see damages you: it is wreathed in flames.
+Heroism|A|Touch|C 1 min||||A willing creature can't be frightened and gains temporary hit points equal to your spellcasting modifier at the start of each of its turns. One more target per slot level above 1st.
+Hex|B|90 ft|C 1 hr|hit|1d6 necrotic||Your attacks on the target deal extra necrotic damage, and it has disadvantage on checks with one ability you pick. If it drops to 0 hit points, move the hex to a new target as a bonus action. Higher slots last longer.
+Hunter's Mark|B|90 ft|C 1 hr|hit|1d6||Your weapon hits on the marked creature deal extra damage, and you have advantage on Perception and Survival checks to find it. If it drops to 0 hit points, move the mark as a bonus action.
+Identify|1 min r|Touch|Inst||||Learn a magic item's properties, how to use it and whether it needs attunement, plus any spells affecting what you touch.
+Illusory Script|1 min r|Touch|10 days||||Write a message only creatures you choose can read. Everyone else sees gibberish or a different message.
+Inflict Wounds|A|Touch|Inst|matk|3d10 necrotic|+1d10|A touch that deals heavy necrotic damage.
+Jump|A|Touch|1 min||||A creature's jump distance is tripled.
+Longstrider|A|Touch|1 hr||||A creature's speed goes up by 10 feet. One more target per slot level above 1st.
+Mage Armor|A|Touch|8 hr||||A willing creature not wearing armor has a base Armor Class of 13 plus its Dexterity modifier.
+Magic Missile|A|120 ft|Inst||3x1d4+1 force|+1x|Three glowing darts that always hit, split however you like among creatures you can see. One extra dart per slot level above 1st.
+Protection from Evil and Good|A|Touch|C 10 min||||Aberrations, celestials, elementals, fey, fiends and undead have disadvantage attacking the target, and can't charm, frighten or possess it.
+Purify Food and Drink|A r|10 ft|Inst||||Removes poison and disease from food and drink in a 5-foot sphere.
+Ray of Sickness|A|60 ft|Inst|atk|2d8 poison|+1d8|On a hit, the target also makes a Constitution save or is poisoned until the end of your next turn.
+Sanctuary|B|30 ft|1 min|wis|||Anyone trying to attack or harm the warded creature must save or pick a new target. Ends if the warded creature attacks or casts a harmful spell.
+Searing Smite|B|Self|C 1 min|hit,con|1d6 fire|+1d6|Your next melee weapon hit sets the target ablaze. It takes 1d6 fire at the start of each of its turns until it succeeds on a Constitution save or someone puts it out.
+Shield|R|Self|1 round||||Use when you are hit by an attack or targeted by Magic Missile: plus 5 to your Armor Class until the start of your next turn, counting against the triggering attack, and no damage from Magic Missile.
+Shield of Faith|B|60 ft|C 10 min||||A shimmering field gives a creature plus 2 Armor Class.
+Silent Image|A|60 ft|C 10 min||||A visual illusion up to a 15-foot cube that you can move with your action. Touch reveals it, and an Investigation check against your DC sees through it.
+Sleep|A|90 ft|1 min||pool 5d8|+2d8|Roll the dice: creatures within 20 feet of a point fall asleep, lowest current hit points first, until the total runs out. Undead and creatures that can't be charmed are unaffected.
+Speak with Animals|A r|Self|10 min||||You can understand and talk with beasts.
+Tasha's Hideous Laughter|A|30 ft|C 1 min|wis|||The target falls prone laughing and is incapacitated. It repeats the save at the end of each of its turns, and with advantage when it takes damage. Intelligence 4 or lower is unaffected.
+Tenser's Floating Disk|A r|30 ft|1 hr||||A floating 3-foot disk that carries up to 500 pounds and follows you.
+Thunderous Smite|B|Self|C 1 min|hit,str|2d6 thunder||Your next melee weapon hit booms. On a failed save, the target is pushed 10 feet away and knocked prone.
+Thunderwave|A|Self, 15-ft cube|Inst|conh|2d8 thunder|+1d8|A wave of force. Creatures that fail are also pushed 10 feet away. It can be heard 300 feet away.
+Unseen Servant|A r|60 ft|1 hr||||An invisible, mindless helper that does simple chores: fetch, clean, mend, fold, light fires, serve food.
+Witch Bolt|A|30 ft|C 1 min|atk|1d12 lightning|+1d12|A crackling arc. On later turns, use your action to deal 1d12 lightning to the target automatically. Ends if it moves out of range or you use your action for anything else.
+Wrathful Smite|B|Self|C 1 min|hit,wis|1d6 psychic||Your next melee weapon hit deals extra psychic damage, and on a failed save the target is frightened of you. It can use its action for a Wisdom check to shake it off.
+Aid|A|30 ft|8 hr||||Up to three creatures each gain 5 hit points to their maximum and current hit points, plus 5 more per slot level above 2nd.
+Alter Self|A|Self|C 1 hr||||Change your form: breathe and swim underwater, change your appearance, or grow natural weapons that deal 1d6 and count as magic.
+Animal Messenger|A r|30 ft|24 hr||||A Tiny beast carries a 25-word message to a place and person you describe.
+Arcane Lock|A|Touch|Until dispelled||||Magically locks a door, window or chest. You and creatures you choose can open it. Knock suppresses it for 10 minutes.
+Augury|1 min r|Self|Inst||||Ask about a plan for the next 30 minutes and learn weal, woe, both, or nothing.
+Barkskin|A|Touch|C 1 hr||||The target's Armor Class can't be lower than 16.
+Blindness/Deafness|A|30 ft|1 min|con|||The target is blinded or deafened, your choice. It repeats the save at the end of each of its turns. One more target per slot level above 2nd.
+Blur|A|Self|C 1 min||||Your body blurs. Attackers have disadvantage unless they don't rely on sight.
+Branding Smite|B|Self|C 1 min|hit|2d6 radiant|+1d6|Your next weapon hit deals extra radiant damage, and the target glows and can't be invisible.
+Calm Emotions|A|60 ft|C 1 min|cha|||Humanoids in a 20-foot sphere that fail either lose charm and fear effects, or become indifferent toward creatures you choose.
+Cloud of Daggers|A|60 ft|C 1 min||2d4 slashing|+2d4|Spinning daggers fill a 5-foot cube. A creature takes the damage when it enters the cube or starts its turn there. You can move the cube with your action.
+Continual Flame|A|Touch|Until dispelled||||A heatless flame as bright as a torch that can't be smothered.
+Cordon of Arrows|A|5 ft|8 hr|dexh|1d6 piercing||Plant four arrows in the ground. One flies at each creature that comes within 30 feet. Two more arrows per slot level above 2nd.
+Crown of Madness|A|120 ft|C 1 min|wis|||A humanoid is charmed and must attack a creature you choose near it. You must use your action each turn to keep it going.
+Darkness|A|60 ft|C 10 min||||Magical darkness fills a 15-foot sphere. Darkvision can't see through it, and ordinary light can't light it.
+Darkvision|A|Touch|8 hr||||A willing creature can see in darkness out to 60 feet.
+Detect Thoughts|A|Self|C 1 min|wis|||Read the surface thoughts of a creature within 30 feet. You can probe deeper, which allows a save.
+Enhance Ability|A|Touch|C 1 hr||||Pick one ability: the target has advantage on checks with it. Constitution also gives 2d6 temporary hit points. One more target per slot level above 2nd.
+Enlarge/Reduce|A|30 ft|C 1 min|con|||Enlarge doubles size, gives advantage on Strength checks and saves, and adds 1d4 to weapon damage. Reduce halves size, gives disadvantage on Strength, and takes 1d4 off weapon damage. Unwilling targets save.
+Enthrall|A|60 ft|1 min|wis|||Creatures that fail have disadvantage on Perception checks to notice anyone but you.
+Find Steed|10 min|30 ft|Inst||||A loyal, intelligent steed appears: warhorse, pony, camel, elk or mastiff. Spells you cast on yourself can also affect it.
+Find Traps|A|120 ft|Inst||||You sense whether a trap is within sight, but not where it is.
+Flame Blade|B|Self|C 10 min|matk|3d6 fire|+1d6/2|A fiery blade forms in your hand. Attack with it as a melee spell attack. It lights 10 feet around you. One more die for every two slot levels above 2nd.
+Flaming Sphere|A|60 ft|C 1 min|dexh|2d6 fire|+1d6|A 5-foot ball of fire. Creatures ending a turn within 5 feet of it save. As a bonus action you can roll it 30 feet and ram a creature.
+Gentle Repose|A r|Touch|10 days||||A corpse doesn't decay and can't become undead, and the time limit for raising it is extended.
+Gust of Wind|A|Self, 60-ft line|C 1 min|str|||A strong wind pushes creatures in the line 15 feet away. Moving toward you costs double. It disperses gas and blows out flames.
+Heat Metal|B|60 ft|C 1 min|con!|2d8 fire|+1d8|A metal object glows red-hot. Anyone touching it takes the damage and must save or drop it; if they can't drop it, they have disadvantage on attacks and checks. Repeat the damage as a bonus action each turn.
+Hold Person|A|60 ft|C 1 min|wis|||A humanoid is paralyzed, and hits from within 5 feet are critical hits. It repeats the save at the end of each of its turns. One more target per slot level above 2nd.
+Invisibility|A|Touch|C 1 hr||||A creature becomes invisible until it attacks or casts a spell. One more target per slot level above 2nd.
+Knock|A|60 ft|Inst||||Unlocks a stuck, barred or locked object, with a loud knock heard 300 feet away.
+Lesser Restoration|A|Touch|Inst||||Ends one disease, or the blinded, deafened, paralyzed or poisoned condition.
+Levitate|A|60 ft|C 10 min|con|||One creature or object rises up to 20 feet and floats. You can move it up or down 20 feet on each of your turns. Unwilling creatures save.
+Locate Animals or Plants|A r|Self|Inst||||Learn the direction and distance to the nearest beast or plant of a kind you name, within 5 miles.
+Locate Object|A|Self|C 10 min||||Sense the direction of an object you know within 1,000 feet. Lead blocks it.
+Magic Mouth|1 min r|30 ft|Until dispelled||||Plant a message of up to 25 words in an object. It speaks when a trigger you set happens.
+Magic Weapon|B|Touch|C 1 hr||||A nonmagical weapon becomes a plus 1 magic weapon; plus 2 with a 4th-level slot, plus 3 with a 6th.
+Melf's Acid Arrow|A|90 ft|Inst|atk|4d4 acid|+1d4|A green arrow. On a hit it also deals 2d4 acid at the end of the target's next turn. On a miss, half the first damage and nothing later.
+Mirror Image|A|Self|1 min||||Three illusory copies of you. When you are attacked, roll a d20 to see if a copy is hit instead: 6 or higher with three left, 8 with two, 11 with one.
+Misty Step|B|Self|Inst||||Teleport up to 30 feet to a spot you can see.
+Moonbeam|A|120 ft|C 1 min|conh|2d10 radiant|+1d10|A 5-foot-radius beam of moonlight. Creatures that enter it or start their turn in it save. Shapechangers have disadvantage. Move it 60 feet with your action.
+Pass without Trace|A|Self|C 1 hr||||You and allies within 30 feet get plus 10 to Stealth checks and leave no tracks.
+Phantasmal Force|A|60 ft|C 1 min|int|1d6 psychic||An illusion only the target perceives. It believes it is real and can take 1d6 psychic damage each turn from it.
+Prayer of Healing|10 min|30 ft|Inst||heal 2d8+m|+1d8|Up to six creatures each regain hit points. Too slow to use in a fight.
+Protection from Poison|A|Touch|1 hr||||Neutralizes one poison, and gives advantage on saves against poison and resistance to poison damage.
+Ray of Enfeeblement|A|60 ft|C 1 min|atk|||On a hit, the target deals only half damage with Strength weapon attacks. It makes a Constitution save at the end of each of its turns to end it.
+Rope Trick|A|Touch|1 hr||||A rope rises to an invisible pocket space that holds up to eight creatures. Good for a safe short rest.
+Scorching Ray|A|120 ft|Inst|atk|3x2d6 fire|+1x|Three rays of fire. Make a separate attack roll for each ray. One more ray per slot level above 2nd.
+See Invisibility|A|Self|1 hr||||You see invisible creatures and objects, and into the Ethereal Plane.
+Shatter|A|60 ft|Inst|conh|3d8 thunder|+1d8|A painful ringing in a 10-foot sphere. Creatures made of stone, crystal or metal have disadvantage on the save.
+Silence|A r|120 ft|C 10 min||||No sound in a 20-foot sphere. Creatures inside are deafened and immune to thunder damage, and spells with spoken parts can't be cast there.
+Spider Climb|A|Touch|C 1 hr||||A creature can climb walls and ceilings with its hands free.
+Spike Growth|A|150 ft|C 10 min||2d4 piercing||Ground in a 20-foot radius sprouts hidden spikes. A creature takes the damage for every 5 feet it moves there.
+Spiritual Weapon|B|60 ft|1 min|matk|1d8+m force|+1d8/2|A floating spectral weapon. Attack when it appears, then move it 20 feet and attack again as a bonus action each turn. Not concentration. One more die for every two slot levels above 2nd.
+Suggestion|A|30 ft|C 8 hr|wis|||Suggest a reasonable-sounding course of action in a sentence or two. On a failed save, the target follows it.
+Warding Bond|A|Touch|1 hr||||A willing creature gets plus 1 to Armor Class and saves, and resistance to all damage. You take the same damage it takes.
+Web|A|60 ft|C 1 hr|dex|||Sticky webs fill a 20-foot cube. Creatures that fail are restrained and can use an action for a Strength check to break free. The webs burn easily.
+Zone of Truth|A|60 ft|10 min|cha|||Creatures in a 15-foot sphere that fail can't deliberately lie. You know who failed.
+Animate Dead|1 min|10 ft|Inst||||Raise a skeleton or zombie from bones or a corpse. Command it as a bonus action, and recast within 24 hours to keep control. Two more undead per slot level above 3rd.
+Aura of Vitality|A|Self, 30-ft radius|C 1 min||heal 2d6||Healing energy surrounds you. As a bonus action each turn, one creature in the aura regains hit points.
+Beacon of Hope|A|30 ft|C 1 min||||Creatures you choose have advantage on Wisdom saves and death saves, and regain the most possible from any healing.
+Bestow Curse|A|Touch|C 1 min|wis|||Curse a creature: disadvantage on one ability's checks and saves, disadvantage attacking you, a chance to lose its action, or an extra 1d8 necrotic from your hits. Higher slots last longer, and from 5th level need no concentration.
+Blinding Smite|B|Self|C 1 min|hit,con|3d8 radiant||Your next melee weapon hit deals extra radiant damage, and on a failed save the target is blinded. It repeats the save at the end of each of its turns.
+Blink|A|Self|1 min||||At the end of each of your turns, roll a d20. On 11 or higher, you vanish to the Ethereal Plane until the start of your next turn.
+Call Lightning|A|120 ft|C 10 min|dexh|3d10 lightning|+1d10|A storm cloud forms overhead. Each turn, use your action to call a bolt on a point, hitting creatures within 5 feet of it. One more die outdoors in a storm.
+Clairvoyance|10 min|1 mile|C 10 min||||An invisible sensor at a place you know or can see lets you see or hear there.
+Conjure Animals|A|60 ft|C 1 hr||||Summon fey spirits shaped as beasts: one of challenge 2, two of challenge 1, four of challenge one half, or eight of challenge one quarter. Your DM has their stats.
+Conjure Barrage|A|Self, 60-ft cone|Inst|dexh|3d8 of your weapon's type||Throw a weapon or fire ammunition, and copies of it hit every creature in the cone.
+Counterspell|R|60 ft|Inst||||Use when you see a creature casting a spell. A spell of 3rd level or lower fails. For a higher one, make an ability check with your spellcasting ability against DC 10 plus its level. A higher slot stops spells up to that level automatically.
+Create Food and Water|A|30 ft|Inst||||Food and water for 15 humanoids or five steeds for a day.
+Crusader's Mantle|A|Self|C 1 min|hit|1d4 radiant||Allies within 30 feet of you deal extra radiant damage with weapon hits.
+Daylight|A|60 ft|1 hr||||Bright light in a 60-foot radius. It dispels magical darkness of 3rd level or lower that it overlaps.
+Dispel Magic|A|120 ft|Inst||||Ends spells of 3rd level or lower on a creature, object or area. For a higher spell, make an ability check with your spellcasting ability against DC 10 plus its level.
+Elemental Weapon|A|Touch|C 1 hr|hit|1d4 of the element you choose||A weapon becomes plus 1 and deals extra acid, cold, fire, lightning or thunder damage. Higher slots raise the bonus and the dice.
+Fear|A|Self, 30-ft cone|C 1 min|wis|||Creatures that fail drop what they hold, are frightened, and must Dash away from you. They save again when they end a turn out of your sight.
+Feign Death|A r|Touch|1 hr||||A willing creature appears dead: blinded, incapacitated, and resistant to all damage except psychic.
+Fireball|A|150 ft|Inst|dexh|8d6 fire|+1d6|A bead of flame explodes in a 20-foot-radius sphere. It spreads around corners and lights unattended flammable objects.
+Fly|A|Touch|C 10 min||||A willing creature gains a flying speed of 60 feet. One more target per slot level above 3rd.
+Gaseous Form|A|Touch|C 1 hr||||A willing creature becomes a misty cloud: flies at 10 feet, slips through cracks, and resists nonmagical damage. It can't attack or cast spells.
+Glyph of Warding|1 hr|Touch|Until dispelled|dexh|5d8 of the type you choose|+1d8|Inscribe a hidden glyph that explodes with acid, cold, fire, lightning or thunder when triggered, or stores a spell of 3rd level or lower. Needs 200 gold of diamond dust.
+Haste|A|30 ft|C 1 min||||A willing creature gets double speed, plus 2 Armor Class, advantage on Dexterity saves, and an extra limited action each turn. When the spell ends, it loses its next turn.
+Hunger of Hadar|A|150 ft|C 1 min|dex!|2d6 cold + 2d6 acid||A 20-foot sphere of freezing void: total darkness and difficult terrain. A creature starting its turn inside takes the cold damage. One ending its turn inside saves or takes the acid damage.
+Hypnotic Pattern|A|120 ft|C 1 min|wis|||Creatures in a 30-foot cube that see the colors and fail are charmed and incapacitated with speed 0. Damage, or another creature shaking them, ends it.
+Leomund's Tiny Hut|1 min r|Self, 10-ft dome|8 hr||||A dome of force around you and up to nine others. It keeps out weather and creatures, and spells can't pass in. Ends if you leave it.
+Lightning Arrow|B|Self|C 1 min||4d8 lightning|+1d8|Your next ranged weapon attack turns to lightning: full damage on a hit, half on a miss. Creatures within 10 feet of the target make a Dexterity save or take 2d8 lightning, half on a success.
+Lightning Bolt|A|Self, 100-ft line|Inst|dexh|8d6 lightning|+1d6|A 100-foot-long, 5-foot-wide stroke of lightning. Lights flammable objects.
+Magic Circle|1 min|10 ft|1 hr|cha|||A glowing cylinder that keeps out, or traps inside, celestials, elementals, fey, fiends or undead.
+Major Image|A|120 ft|C 10 min||||An illusion up to a 20-foot cube, with sound, smell and temperature. An Investigation check against your DC sees through it.
+Mass Healing Word|B|60 ft|Inst||heal 1d4+m|+1d4|Up to six creatures you can see each regain hit points.
+Meld into Stone|A r|Touch|8 hr||||You step into a stone surface big enough to hold you and hide inside it.
+Nondetection|A|Touch|8 hr||||Hides a creature, place or object from divination magic and scrying.
+Phantom Steed|1 min r|30 ft|1 hr||||A quiet, horse-like creature with a speed of 100 feet appears for you or a rider you choose.
+Plant Growth|A|150 ft|Inst||||Plants in a 100-foot radius become thick overgrowth where each foot of movement costs 4. Or, over 8 hours, enrich land for a year of double harvests.
+Protection from Energy|A|Touch|C 1 hr||||A willing creature resists one type: acid, cold, fire, lightning or thunder.
+Remove Curse|A|Touch|Inst||||Ends all curses on a creature or object. A cursed magic item keeps its curse, but the owner can let go of it.
+Revivify|A|Touch|Inst||||Brings back a creature that died within the last minute, with 1 hit point. Uses up a 300-gold diamond.
+Sending|A|Unlimited|1 round||||Send a 25-word message to a creature you know. It hears you and can reply right away.
+Sleet Storm|A|150 ft|C 1 min|dex|||Freezing sleet in a 40-foot radius blocks vision, makes difficult terrain and puts out flames. Creatures there fall prone on a failed save, and spellcasters must save to keep concentrating.
+Slow|A|120 ft|C 1 min|wis|||Up to six creatures in a 40-foot cube that fail move at half speed, lose 2 Armor Class and 2 from Dexterity saves, can't take reactions, and get only an action or a bonus action each turn. They repeat the save each turn.
+Speak with Dead|A|10 ft|10 min||||A corpse answers up to five questions with what it knew in life. Answers can be brief or cryptic.
+Speak with Plants|A|Self|10 min||||Plants within 30 feet can talk with you, tell you what they've seen, and move out of your way.
+Spirit Guardians|A|Self, 15-ft radius|C 10 min|wish|3d8 radiant, or necrotic if you are evil|+1d8|Spirits surround you. Enemies in the area move at half speed, and save when they enter or start their turn there.
+Stinking Cloud|A|90 ft|C 1 min|con|||A 20-foot sphere of nauseating gas. Creatures starting a turn inside that fail spend their action retching.
+Tongues|A|Touch|1 hr||||A creature understands any spoken language and is understood by anyone who speaks a language.
+Vampiric Touch|A|Self|C 1 min|matk|3d6 necrotic|+1d6|Your touch drains life, and you regain half the damage dealt. Repeat the attack with your action each turn.
+Water Breathing|A r|30 ft|24 hr||||Up to ten creatures can breathe underwater.
+Water Walk|A r|30 ft|1 hr||||Up to ten creatures can walk on water, mud, snow, lava and other liquids.
+Wind Wall|A|120 ft|C 1 min|strh|3d8 bludgeoning||A wall of strong wind. Creatures in it when it appears save. It blocks arrows, gas and small flying creatures.
+Arcane Eye|A|30 ft|C 1 hr||||An invisible floating eye with darkvision. You see through it and can move it 30 feet each turn.
+Aura of Life|A|Self, 30-ft radius|C 10 min||||Allies in the aura resist necrotic damage and can't have their hit point maximum lowered. One at 0 hit points regains 1 at the start of its turn.
+Aura of Purity|A|Self, 30-ft radius|C 10 min||||Allies in the aura can't get diseases, resist poison damage, and have advantage on saves against being blinded, charmed, deafened, frightened, paralyzed, poisoned or stunned.
+Banishment|A|60 ft|C 1 min|cha|||The target vanishes to a harmless pocket plane, or its home plane if it comes from elsewhere. If you hold concentration the full minute, a visitor from another plane stays gone. One more target per slot level above 4th.
+Blight|A|30 ft|Inst|conh|8d8 necrotic|+1d8|Drains moisture and life from a creature. Plants take maximum damage. No effect on undead or constructs.
+Compulsion|A|30 ft|C 1 min|wis|||Creatures that fail must use a bonus action each turn to move in a direction you choose. They repeat the save after moving.
+Confusion|A|90 ft|C 1 min|wis|||Creatures in a 10-foot sphere that fail act randomly, rolling a d10 each turn to see whether they wander, do nothing, or lash out. They repeat the save each turn. The sphere grows 5 feet per slot level above 4th.
+Conjure Minor Elementals|1 min|90 ft|C 1 hr||||Summon elementals: one of challenge 2, two of challenge 1, four of challenge one half, or eight of challenge one quarter.
+Conjure Woodland Beings|A|60 ft|C 1 hr||||Summon fey: one of challenge 2, two of challenge 1, four of challenge one half, or eight of challenge one quarter.
+Control Water|A|300 ft|C 10 min||||Control water in a 100-foot cube: flood it, part it, redirect its flow, or make a whirlpool.
+Death Ward|A|Touch|8 hr||||The first time the target would drop to 0 hit points, it drops to 1 instead. It also stops one instant-death effect.
+Dimension Door|A|500 ft|Inst||||Teleport up to 500 feet to a place you can picture or describe, taking one willing creature with you.
+Divination|A r|Self|Inst||||Ask one question about something in the next 7 days and get a truthful answer, perhaps a short rhyme or omen. Needs 25 gold of incense.
+Dominate Beast|A|60 ft|C 1 min|wis|||A beast is charmed and follows your commands. It saves again each time it takes damage. Higher slots last longer.
+Evard's Black Tentacles|A|90 ft|C 1 min|dex|3d6 bludgeoning||Tentacles fill a 20-foot square of difficult terrain. A creature entering or starting its turn there that fails takes the damage and is restrained. It can escape with a Strength or Dexterity check against your DC.
+Summon Aberration|A|90 ft|C 1 hr||||Summon an aberrant spirit (beholderkin, slaad or star spawn) that fights for you on your turn. It gets stronger with higher slots; use its stat block from Tasha's.
+Summon Construct|A|90 ft|C 1 hr||||Summon a construct spirit of clay, metal or stone that fights for you. It gets stronger with higher slots.
+Summon Elemental|A|90 ft|C 1 hr||||Summon an air, earth, fire or water spirit that fights for you. It gets stronger with higher slots.
+Fabricate|10 min|120 ft|Inst||||Turn raw materials into finished goods, such as a bridge from timber or clothes from flax.
+Fire Shield|A|Self|10 min||2d8 fire or cold||Flames wrap you. A warm shield makes you resist cold; a chill shield makes you resist fire. A creature within 5 feet that hits you with a melee attack takes the damage.
+Freedom of Movement|A|Touch|1 hr||||The target ignores difficult terrain, and magic can't slow, paralyze or restrain it. It escapes grapples with 5 feet of movement.
+Giant Insect|A|30 ft|C 10 min||||Turn up to ten centipedes, three spiders, five wasps or one scorpion into giant versions that obey you.
+Grasping Vine|B|30 ft|C 1 min|dex|||A vine sprouts. As a bonus action each turn, it lashes a creature within 30 feet and pulls it 20 feet toward itself on a failed save.
+Greater Invisibility|A|Touch|C 1 min||||A creature becomes invisible, and stays invisible even while it attacks and casts spells.
+Guardian of Faith|A|30 ft|8 hr|dexh|20 radiant||A spectral guardian. An enemy that comes within 10 feet of it for the first time on a turn saves. The guardian vanishes after dealing 60 damage.
+Hallucinatory Terrain|10 min|300 ft|24 hr||||Terrain in a 150-foot cube looks, sounds and smells like some other terrain.
+Ice Storm|A|300 ft|Inst|dexh|2d8 bludgeoning + 4d6 cold|+1d8|Hail pounds a 20-foot-radius cylinder. The ground there is difficult terrain until the end of your next turn.
+Leomund's Secret Chest|A|Touch|Inst||||Hide a chest and its contents on the Ethereal Plane, and call it back with an action using the matching miniature.
+Locate Creature|A|Self|C 1 hr||||Sense the direction of a creature you know, or the nearest of a kind, within 1,000 feet. Running water blocks it.
+Mordenkainen's Faithful Hound|A|30 ft|8 hr|matk|4d8 piercing||An invisible watchdog barks when intruders come within 30 feet, and bites hostile creatures within 5 feet of it.
+Mordenkainen's Private Sanctum|10 min|120 ft|24 hr||||Ward an area up to a 100-foot cube against sound, sight, divination, teleportation and planar travel, as you choose.
+Otiluke's Resilient Sphere|A|30 ft|C 1 min|dex|||A Large or smaller creature is sealed inside an unbreakable sphere of force. Nothing passes in or out.
+Phantasmal Killer|A|120 ft|C 1 min|wis|4d10 psychic|+1d10|The target sees its deepest fear. On a failed save it is frightened, and at the end of each of its turns it saves again or takes the damage.
+Polymorph|A|60 ft|C 1 hr|wis|||Turn a creature into a beast of equal or lower challenge rating or level. It uses the beast's hit points and changes back when they run out.
+Staggering Smite|B|Self|C 1 min|hit,wis|4d6 psychic||Your next melee weapon hit deals extra psychic damage. On a failed save, the target has disadvantage on attacks and checks and can't take reactions until the end of its next turn.
+Stone Shape|A|Touch|Inst||||Reshape a stone object, or a 5-foot section of stone, however you like.
+Stoneskin|A|Touch|C 1 hr||||The target resists nonmagical bludgeoning, piercing and slashing damage. Needs 100 gold of diamond dust.
+Wall of Fire|A|120 ft|C 1 min|dexh|5d8 fire|+1d8|A wall of fire up to 60 feet long, or a 20-foot ring. One side burns creatures within 10 feet at the end of their turn, and anyone passing through.
+Animate Objects|A|120 ft|C 1 min||||Up to ten small objects come alive and fight for you; bigger objects count as several. Command them as a bonus action.
+Antilife Shell|A|Self, 10-ft radius|C 1 hr||||A barrier that living creatures other than undead and constructs can't pass or reach through.
+Awaken|8 hr|Touch|Inst||||A beast or plant gains Intelligence 10 and speech, and is charmed by you for 30 days. Needs a 1,000-gold agate.
+Banishing Smite|B|Self|C 1 min|hit|5d10 force||Your next weapon hit deals extra force damage. If that leaves the target at 50 hit points or fewer, it is banished.
+Bigby's Hand|A|120 ft|C 1 min|matk|4d8 force|+2d8|A Large hand of force you move as a bonus action. It can punch, shove, grapple and crush, or block.
+Circle of Power|A|Self, 30-ft radius|C 10 min||||Allies in the aura have advantage on saves against spells, and take no damage when they succeed on a save for half.
+Cloudkill|A|120 ft|C 10 min|conh|5d8 poison|+1d8|A 20-foot sphere of poison fog that drifts 10 feet away from you each turn.
+Commune|1 min r|Self|1 min||||Ask your god up to three yes-or-no questions.
+Commune with Nature|1 min r|Self|Inst||||Learn up to three facts about the land around you, 3 miles out, or 300 feet underground.
+Cone of Cold|A|Self, 60-ft cone|Inst|conh|8d8 cold|+1d8|A blast of freezing air. A creature it kills becomes a frozen statue.
+Conjure Elemental|1 min|90 ft|C 1 hr||||Summon an elemental of challenge 5 or lower from a matching element nearby. If you lose concentration, it turns on you.
+Conjure Volley|A|150 ft|Inst|dexh|8d8 of your weapon's type||Fire ammunition or throw a weapon into the air; copies rain on every creature in a 40-foot-radius cylinder.
+Contact Other Plane|1 min r|Self|1 min||||Ask an otherworldly being up to five questions. First you make a DC 15 Intelligence save, or take 6d6 psychic and go mad.
+Contagion|A|Touch|7 days|matk|||Your touch makes the target poisoned. After three failed Constitution saves, it catches a disease you choose.
+Creation|1 min|30 ft|Special||||Make a nonliving object up to a 5-foot cube from shadow-stuff. How long it lasts depends on the material.
+Destructive Wave|A|Self, 30-ft radius|Inst|conh|5d6 thunder + 5d6 radiant or necrotic||Creatures you choose around you take the damage, and are knocked prone on a failed save.
+Dispel Evil and Good|A|Self|C 1 min||||Celestials, elementals, fey, fiends and undead have disadvantage attacking you. You can end the spell early to break an enchantment, or send one of them home with a Charisma save.
+Dominate Person|A|60 ft|C 1 min|wis|||A humanoid is charmed and obeys your silent commands. It saves again when it takes damage. Higher slots last longer.
+Dream|1 min|Special|8 hr|wis|3d6 psychic||Enter a sleeping creature's dreams to talk with it, or give it a nightmare that deals the damage and spoils its rest.
+Flame Strike|A|60 ft|Inst|dexh|4d6 fire + 4d6 radiant|+1d6|A column of holy fire in a 10-foot-radius cylinder.
+Geas|1 min|60 ft|30 days|wis|5d10 psychic||A magical command. On a failed save the target must obey, or take the damage once a day when it acts against it. Higher slots last longer.
+Greater Restoration|A|Touch|Inst||||Removes one of: a level of exhaustion, a charm, petrification, a curse, a lowered ability score, or a lowered hit point maximum. Needs 100 gold of diamond dust.
+Hallow|24 hr|Touch|Until dispelled||||Make a 60-foot-radius area holy or unholy, warding it against some creatures and adding an extra effect. Needs 1,000 gold of herbs and oils.
+Hold Monster|A|90 ft|C 1 min|wis|||Like Hold Person, but works on any creature except undead. It is paralyzed and repeats the save each turn. One more target per slot level above 5th.
+Insect Plague|A|300 ft|C 10 min|conh|4d10 piercing|+1d10|A 20-foot sphere of biting locusts. Hard to see in, difficult terrain, and creatures save when they enter or start their turn there.
+Legend Lore|10 min|Self|Inst||||Learn the legends about a famous person, place or object. Needs 250 gold of incense.
+Mass Cure Wounds|A|60 ft|Inst||heal 3d8+m|+1d8|Up to six creatures in a 30-foot sphere each regain hit points.
+Mislead|A|Self|C 1 hr||||You turn invisible while an illusory double of you appears. You can see and hear through it and move it.
+Modify Memory|A|30 ft|C 1 min|wis|||Reshape the target's memory of an event from the last 24 hours. Higher slots reach further back.
+Passwall|A|30 ft|1 hr||||A passage up to 20 feet deep opens in a wooden, plaster or stone surface.
+Planar Binding|1 hr|60 ft|24 hr|cha|||Bind a celestial, elemental, fey or fiend to serve you. Higher slots last longer.
+Raise Dead|1 hr|Touch|Inst||||Return a creature dead up to 10 days to life with 1 hit point, with a penalty that fades over four long rests. Needs a 500-gold diamond.
+Rary's Telepathic Bond|A r|30 ft|1 hr||||Link up to eight willing creatures by telepathy at any distance on the same plane.
+Reincarnate|1 hr|Touch|Inst||||A creature dead up to 10 days returns in a new, randomly rolled body. Needs 1,000 gold of oils.
+Scrying|10 min|Self|C 10 min|wis|||See and hear a creature through a sensor near it. How well you know it changes its save.
+Seeming|A|30 ft|8 hr|cha|||Change the appearance of any number of creatures you can see. Unwilling ones save.
+Swift Quiver|B|Touch|C 1 min||||Your quiver never runs out, and you can make two ranged attacks as a bonus action each turn.
+Telekinesis|A|60 ft|C 10 min||||Move an object up to 1,000 pounds, or a creature, with your mind, up to 30 feet each turn. A creature resists with an ability check against yours.
+Teleportation Circle|1 min|10 ft|1 round||||Draw a circle linked to a permanent teleportation circle whose sigil sequence you know.
+Tree Stride|A|Self|C 1 min||||Step into one tree and out of another of the same kind within 500 feet.
+Wall of Force|A|120 ft|C 10 min||||An invisible, unbreakable wall or dome of force. Only Disintegrate destroys it.
+Wall of Stone|A|120 ft|C 10 min|dex|||A stone wall of ten 10-foot panels. It becomes permanent if you concentrate the full 10 minutes.
+Arcane Gate|A|500 ft|C 10 min||||Link two portals you can see; anything can step through between them.
+Blade Barrier|A|90 ft|C 10 min|dexh|6d10 slashing||A wall of whirling blades. Creatures save when they enter it or start their turn there. It gives three-quarters cover.
+Chain Lightning|A|150 ft|Inst|dexh|10d8 lightning||A bolt hits one target, then leaps to up to three more within 30 feet of it. One more leap per slot level above 6th.
+Circle of Death|A|150 ft|Inst|conh|8d6 necrotic|+2d6|Deathly energy ripples through a 60-foot-radius sphere.
+Conjure Fey|1 min|90 ft|C 1 hr||||Summon a fey creature of challenge 6 or lower. If you lose concentration, it may turn on you.
+Contingency|10 min|Self|10 days||||Store a spell of 5th level or lower to go off automatically when a condition you describe happens.
+Create Undead|1 min|10 ft|Inst||||Raise up to three ghouls, or stronger undead with higher slots, that obey you for 24 hours. Cast at night.
+Disintegrate|A|60 ft|Inst|dex|10d6+40 force|+3d6|A thin green ray. A creature it drops to 0 hit points turns to dust. It also destroys walls of force.
+Drawmij's Instant Summons|1 min r|Touch|Until dispelled||||Mark an item. Later, crush the sapphire to teleport it to your hand.
+Eyebite|A|Self|C 1 min|wis|||Each turn, use your action to target a creature: put it to sleep, panic it into fleeing, or sicken it with disadvantage.
+Find the Path|1 min|Self|C 1 day||||You know the shortest direct route to a fixed place on the same plane.
+Flesh to Stone|A|60 ft|C 1 min|con|||The target is restrained and slowly turns to stone. After three failed saves it is petrified.
+Forbiddance|10 min r|Touch|1 day||5d10 radiant or necrotic||Wards an area against teleportation and planar travel, and hurts creature types you choose when they enter.
+Globe of Invulnerability|A|Self, 10-ft radius|C 1 min||||Spells of 5th level or lower cast from outside can't affect anything inside the barrier.
+Guards and Wards|10 min|Touch|24 hr||||Protects a large area with fog, locked doors, webs, confusing corridors and more.
+Harm|A|60 ft|Inst|conh|14d6 necrotic||A terrible disease. The target's hit point maximum drops by the damage for an hour. It can't drop below 1 hit point from this.
+Heal|A|60 ft|Inst||heal 70|+10|A creature regains hit points and is cured of blindness, deafness and diseases.
+Heroes' Feast|10 min|30 ft|Inst||||A feast for up to twelve. It cures disease and poison, and for 24 hours gives immunity to poison and fear, advantage on Wisdom saves, and 2d10 more hit points.
+Magic Jar|1 min|Self|Until dispelled|cha|||Your soul moves into a container, and from there you can possess nearby humanoids.
+Mass Suggestion|A|60 ft|24 hr|wis|||Like Suggestion, but up to twelve creatures, for 24 hours, with no concentration.
+Move Earth|A|120 ft|C 2 hr||||Reshape dirt, sand or clay in a 40-foot square every 10 minutes.
+Otto's Irresistible Dance|A|30 ft|C 1 min||||The target dances wildly: disadvantage on Dexterity saves and attacks, and attackers have advantage. It can use its action for a Wisdom save to stop.
+Planar Ally|10 min|60 ft|Inst||||Ask your god to send a celestial, elemental or fiend, who may help in return for payment.
+Programmed Illusion|A|120 ft|Until dispelled||||An illusion with sound that plays out when a trigger you set happens.
+Sunbeam|A|Self, 60-ft line|C 1 min|conh|6d8 radiant||A beam of sunlight that also blinds on a failed save. Make a new beam with your action each turn.
+Transport via Plants|A|10 ft|1 round||||Link a large plant to another of the same kind anywhere on the plane, and step through.
+True Seeing|A|Touch|1 hr||||The target sees through darkness, invisibility, illusions and shapechanging out to 120 feet, and into the Ethereal Plane.
+Wall of Ice|A|120 ft|C 10 min|dexh|10d6 cold|+2d6|A wall of ice. Creatures in its space when it appears save. Breaking a section leaves freezing air that deals 5d6 cold.
+Wall of Thorns|A|120 ft|C 10 min|dexh|7d8 piercing|+1d8|A thick wall of thorns. Creatures in it when it appears, or moving through it, save.
+Wind Walk|1 min|30 ft|8 hr||||You and up to ten others become clouds that fly at 300 feet.
+Word of Recall|A|5 ft|Inst||||You and up to five willing creatures teleport to a sanctuary you chose earlier.
+Conjure Celestial|1 min|90 ft|C 1 hr||||Summon a celestial of challenge 4 or lower, or 5 with a 9th-level slot.
+Delayed Blast Fireball|A|150 ft|C 1 min|dexh|12d6 fire|+1d6|A glowing bead that explodes when concentration ends. It gains 1d6 damage each turn you hold it.
+Divine Word|B|30 ft|Inst|cha|||Creatures that fail suffer by their current hit points: deafened, blinded, stunned, or killed at 20 or fewer. Visitors from other planes are sent home.
+Etherealness|A|Self|8 hr||||You step into the Ethereal Plane and can move along the border with the material world. More creatures with higher slots.
+Finger of Death|A|60 ft|Inst|conh|7d8+30 necrotic||Deathly energy wracks a creature. A humanoid it kills rises as a zombie under your command.
+Fire Storm|A|150 ft|Inst|dexh|7d10 fire||Ten 10-foot cubes of fire that you arrange.
+Forcecage|A|100 ft|1 hr|cha|||An invisible box or cage of force traps creatures in a 20-foot area. Needs 1,500 gold of ruby dust.
+Mirage Arcane|10 min|Sight|10 days||||Make terrain in a square mile look, sound, smell and even feel like other terrain.
+Mordenkainen's Magnificent Mansion|1 min|300 ft|24 hr||||A shimmering door leads to a lavish pocket mansion with servants and food for 100 people.
+Mordenkainen's Sword|A|60 ft|C 1 min|matk|3d10 force||A floating sword attacks for you. Move it and attack again as a bonus action each turn.
+Plane Shift|A|Touch|Inst|cha|||Take up to nine willing creatures to another plane, or banish one creature with a melee spell attack and a failed save.
+Prismatic Spray|A|Self, 60-ft cone|Inst|dexh|10d6 by ray color||Seven rays. Each creature rolls a d8 to see which hits it: fire, acid, lightning, poison, cold, slowly turning to stone, or sent to another plane.
+Project Image|A|500 miles|C 1 day||||An illusory copy of you that you can see, hear and speak through.
+Regenerate|1 min|Touch|1 hr||heal 4d8+15||The target regains hit points, then 1 more each round for an hour, and regrows lost limbs.
+Resurrection|1 hr|Touch|Inst||||Return a creature dead up to a century to life at full hit points. Needs a 1,000-gold diamond.
+Reverse Gravity|A|100 ft|C 1 min|dex|||Gravity flips in a 50-foot cylinder. Creatures fall upward unless they grab something.
+Sequester|A|Touch|Until dispelled||||Hide a creature or object from divination. A creature falls into suspended animation.
+Simulacrum|12 hr|Touch|Until dispelled||||Make an obedient copy of a beast or humanoid with half its hit points.
+Symbol|1 min|Touch|Until dispelled||||Inscribe a harmful glyph (death, discord, fear, insanity, pain, sleep or stunning) that triggers when a condition is met.
+Teleport|A|10 ft|Inst||||Teleport yourself and up to eight others to a destination. How well you know it decides how accurately you arrive.
+Animal Shapes|A|30 ft|C 24 hr||||Turn any number of willing creatures into beasts of challenge 4 or lower.
+Antimagic Field|A|Self, 10-ft radius|C 1 hr||||A 10-foot sphere where spells and magic items don't work.
+Antipathy/Sympathy|1 hr|60 ft|10 days|wis|||A creature or object drives away, or draws in, a kind of creature you name.
+Clone|1 hr|Touch|Inst||||Grow an inert copy of a living creature. When the original dies, its soul moves into the clone.
+Control Weather|10 min|Self, 5-mile radius|C 8 hr||||Change rain, temperature and wind over several hours. You must be outdoors.
+Demiplane|A|60 ft|1 hr||||A shadowy door leads to an empty 30-foot room on another plane.
+Dominate Monster|A|60 ft|C 1 hr|wis|||Like Dominate Person, but works on any creature.
+Earthquake|A|500 ft|C 1 min|dex|||A violent quake in a 100-foot circle. Creatures fall prone, concentration is shaken, cracks open and buildings collapse.
+Feeblemind|A|150 ft|Inst|int!|4d6 psychic||The target takes the damage, and on a failed save its Intelligence and Charisma become 1 and it can't cast spells. It saves again every 30 days.
+Glibness|A|Self|1 hr||||Treat any d20 below 15 on a Charisma check as 15, and magic that detects lies says you're truthful.
+Holy Aura|A|Self|C 1 min||||Creatures you choose within 30 feet have advantage on all saves, and attacks against them have disadvantage. Fiends and undead that hit them may be blinded.
+Incendiary Cloud|A|150 ft|C 1 min|dexh|10d8 fire||A 20-foot sphere of smoke and embers that drifts 10 feet each turn.
+Maze|A|60 ft|C 10 min||||Banish a creature into a labyrinth. It uses its action for a DC 20 Intelligence check to escape.
+Mind Blank|A|Touch|24 hr||||A creature is immune to psychic damage, mind reading, divination and charm.
+Power Word Stun|A|60 ft|Inst|con|||A creature with 150 hit points or fewer is stunned. It saves at the end of each of its turns to end it.
+Sunburst|A|150 ft|Inst|conh|12d6 radiant||Brilliant sunlight in a 60-foot radius. Creatures that fail are also blinded for a minute.
+Astral Projection|1 hr|10 ft|Special||||You and up to eight others project into the Astral Plane.
+Foresight|1 min|Touch|8 hr||||The target can't be surprised and has advantage on attacks, checks and saves, and others have disadvantage attacking it.
+Gate|A|60 ft|C 1 min||||Open a portal to another plane, or pull a specific creature through by name.
+Imprisonment|1 min|30 ft|Until dispelled|wis|||Bind a creature in a magical prison of your choice, ended only by a condition you set.
+Mass Heal|A|60 ft|Inst||heal 700 split as you choose||Restore up to 700 hit points among creatures you choose, and cure blindness, deafness and diseases.
+Meteor Swarm|A|1 mile|Inst|dexh|20d6 fire + 20d6 bludgeoning||Four blazing orbs each explode in a 40-foot-radius sphere.
+Power Word Kill|A|60 ft|Inst||||A creature with 100 hit points or fewer dies instantly.
+Prismatic Wall|A|60 ft|10 min||||A shimmering wall of seven colored layers, each with its own harmful effect and its own way to destroy it.
+Shapechange|A|Self|C 1 hr||||Become any creature of your level or lower that you have seen, and change again as an action.
+Storm of Vengeance|A|Sight|C 1 min|con|||A churning storm cloud brings deafening thunder, acid rain, lightning, hail and wind over several rounds.
+Time Stop|A|Self|Inst||||Time stops for everyone else. You take 1d4 plus 1 turns in a row. It ends if you affect another creature.
+True Polymorph|A|30 ft|C 1 hr|wis|||Turn a creature into another creature or an object, or an object into a creature. Permanent if you concentrate the full hour.
+True Resurrection|1 hr|Touch|Inst||||Return a creature dead up to 200 years to life, remaking its body even if nothing is left. Needs 25,000 gold of diamonds.
+Weird|A|120 ft|C 1 min|wis|4d10 psychic||Creatures in a 30-foot sphere face their worst fears: frightened, and they take the damage each turn until they succeed.
+Wish|A|Self|Inst||||Copy any spell of 8th level or lower without needing materials, or ask for something greater, at a risk.`;
+const SI={};SPI.split('\n').forEach(l=>{const[n,t,r,d,ro,di,up,tx]=l.split("|");SI[n]={t,r,d,ro:ro?ro.split(","):[],di,up,tx}});
 const CC={Bard:'b',Cleric:'c',Druid:'d',Paladin:'p',Ranger:'r',Sorcerer:'s',Warlock:'k',Wizard:'w'};
 const listFor=(cn,lo,hi)=>Object.keys(SP).filter(n=>SP[n].c.includes(CC[cn])&&SP[n].l>=lo&&SP[n].l<=hi).sort((a,b)=>SP[a].l-SP[b].l||a.localeCompare(b));
 // Subclasses: n name, b book (P Player's Handbook, X Xanathar's Guide, T Tasha's Cauldron), f features "level Name: what it does|...", sp bonus spells "class level:Spell,Spell;...", sk how those spells work (prep always prepared, known known free, exp added to your choices), x automatic effects
@@ -545,7 +911,7 @@ let lastKit='',lastGold='',autoSk=new Set(),spPicks={c:[],s:[],a:[],p:[]},spSig=
 let D={atk:[],sk:[],slots:[],cant:[],list:[],arcSp:[],arc:[]};
 const KEY2='dungeon-mapper-chars';
 let store={cur:'',chars:{}},luSnap=null,luOld=null,luHP='avg',luRoll=0;const undo=[];
-const newPlay=()=>({hp:null,temp:0,hdUsed:0,slots:[0,0,0,0,0,0,0,0,0],pact:0,arcUsed:[],res:{},ds:[0,0],log:[],recov:false});
+const newPlay=()=>({hp:null,temp:0,hdUsed:0,slots:[0,0,0,0,0,0,0,0,0],pact:0,arcUsed:[],res:{},ds:[0,0],log:[],recov:false,conc:'',concDC:0});
 const newId=()=>'c'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
 const getState=()=>{const s={};for(const i of ids){const e=$(i);s[i]=e.type==='checkbox'?e.checked:e.value}s._kit=lastKit;s._auto=[...autoSk];s._sp=spPicks;s._ch=chPicks;s._gold=lastGold;return JSON.parse(JSON.stringify(s))};
 const setState=s=>{for(const i of ids){if(!(i in s))continue;const e=$(i);if(e.type==='checkbox')e.checked=s[i];else e.value=s[i]}lastKit=s._kit||'';autoSk=new Set(s._auto||[]);chPicks=s._ch?{l:s._ch.l||[],t:s._ch.t||[]}:{l:[],t:[]};lastGold=s._gold||'';spPicks=s._sp?{c:s._sp.c||[],s:s._sp.s||[],a:s._sp.a||[],p:s._sp.p||[]}:{c:[],s:[],a:[],p:[]};spSig='';chSig='';pendingSub=s.sub||'';subSig=''};
@@ -612,6 +978,10 @@ function compute(){
   const offList=SK.filter(([n],i)=>$('sk'+i).checked&&!lock[n]&&!c.sk.includes(n)&&!bsk.includes(n)).map(s=>s[0]);
   $('skHint').textContent=`A ${cn} chooses ${c.n} skills from: ${c.sk.length===18?'any skill':c.sk.join(', ')}.`+(bN?` Your ${$('bg').value} background adds ${bN} more from: ${bsk.join(', ')}.`:'')+` You have chosen ${picked} of ${c.n+bN}.`+(offList.length?` Not on the class list: ${offList.join(', ')} (fine if they come from your race or a feat).`:'')+(expOK?' Expertise doubles your proficiency bonus for a skill.':'');
   const perc=md.wis+($('sk11').checked?prof*(expOK&&$('ex11').checked?2:1):jack);
+  // passive scores: 10 + skill bonus; the Observant feat adds 5 to Perception and Investigation
+  const obs=/\bobservant\b/i.test($('feats').value)?5:0,skB=n=>(D.sk.find(x=>x[0]===n)||[0,0])[1];
+  const pas={Perception:10+perc+obs,Investigation:10+skB('Investigation')+obs,Insight:10+skB('Insight')};
+  const pasTxt=`Passive Perception ${pas.Perception}, passive Investigation ${pas.Investigation}, passive Insight ${pas.Insight}`+(obs?' (Observant feat included)':'');
   // AC
   const an=$('armor').value,a=AR[an];let ac,acNote;
   if(!a){if(cn==='Barbarian'){ac=10+md.dex+md.con;acNote='Unarmored Defense'}else if(cn==='Monk'){ac=10+md.dex+md.wis;acNote='Unarmored Defense'}else if(SX.ac13){ac=13+md.dex;acNote='Draconic Resilience'}else{ac=10+md.dex;acNote='no armor'}}
@@ -709,7 +1079,7 @@ function compute(){
   const sub=subName();
   const line=`Level ${lvl} ${rn} ${cn}${sub?' ('+sub+')':''}`;
   $('sName').textContent=name;$('sLine').textContent=`${line}. ${$('bg').value}, ${$('align').value.toLowerCase()}.`;
-  $('sStats').innerHTML=[['AC',ac],['HP',hpShow],['Speed',sp+' ft'],['Initiative',sg(init)],['Proficiency',sg(prof)],['Passive Perception',10+perc]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  $('sStats').innerHTML=[['AC',ac],['HP',hpShow],['Speed',sp+' ft'],['Initiative',sg(init)],['Proficiency',sg(prof)],['Passive Perception',pas.Perception],['Passive Investigation',pas.Investigation],['Passive Insight',pas.Insight]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
   $('sAbil').innerHTML=AB.map(([k,n])=>`<div><span>${n.slice(0,3)}</span><b>${sc[k]}</b><i>${sg(md[k])}</i></div>`).join('');
   $('sWarn').textContent=warns.join(' ');$('sWarn').className=warns.length?'hint warn':'hint';
   // text sheet
@@ -718,7 +1088,7 @@ function compute(){
     v('player')&&`Player: ${v('player')}`,
     `Race: ${rn}`,`Class: ${cn} ${lvl}${sub?', '+sub:''}`,`Background: ${$('bg').value}`,`Alignment: ${$('align').value}`,
     v('xp')&&`Experience points: ${v('xp')}`)+
-  sec('Core stats',lines(`Armor Class: ${ac} (${acNote})`,`Hit point maximum: ${hpShow}`,`Hit dice: ${lvl}d${hd}`,`Speed: ${sp} ft`,`Initiative: ${sg(init)}`,`Proficiency bonus: ${sg(prof)}`,`Passive Perception: ${10+perc}`))+
+  sec('Core stats',lines(`Armor Class: ${ac} (${acNote})`,`Hit point maximum: ${hpShow}`,`Hit dice: ${lvl}d${hd}`,`Speed: ${sp} ft`,`Initiative: ${sg(init)}`,`Proficiency bonus: ${sg(prof)}`,`Passive scores: ${pasTxt}`))+
   sec('Ability scores and saving throws',AB.map(([k,n])=>`${n} ${sc[k]} (${sg(md[k])}). Saving throw ${sg(md[k]+(c.sv.includes(k)?prof:0))}${c.sv.includes(k)?', proficient':''}`).join('\n'))+
   sec('Skills',skOut.join('\n'))+
   sec('Attacks',atk.join('\n'))+
@@ -729,7 +1099,7 @@ function compute(){
   sec('Personality',lines(v('traits')&&`Traits: ${v('traits')}`,v('ideals')&&`Ideals: ${v('ideals')}`,v('bonds')&&`Bonds: ${v('bonds')}`,v('flaws')&&`Flaws: ${v('flaws')}`))+
   sec('Appearance',lines(v('age')&&`Age: ${v('age')}`,v('height')&&`Height: ${v('height')}`,v('weight')&&`Weight: ${v('weight')}`,v('looks')))+
   sec('Backstory',v('story'))+'\n';
-  Object.assign(D,{name,lvl,cn,rn,sub,hd,hpMax:hpShow,md,sc,prof,ac,sp,init,cast:c.cast,saveDC:c.cast?8+prof+md[c.cast]:0,saves:AB.map(([k,n])=>[n,md[k]+(c.sv.includes(k)?prof:0)]),dwarf:r.hp||0});
+  Object.assign(D,{name,lvl,cn,rn,sub,hd,hpMax:hpShow,md,sc,prof,ac,sp,init,pas,cast:c.cast,saveDC:c.cast?8+prof+md[c.cast]:0,saves:AB.map(([k,n])=>[n,md[k]+(c.sv.includes(k)?prof:0)]),dwarf:r.hp||0});
   $('out').value=txt;
   save();
 }
@@ -880,7 +1250,7 @@ function slotOpts(){
 function renderAdv(){
   if(!D.cn)return;const p=P();
   $('aName').textContent=D.name;$('aLine').textContent=`Level ${D.lvl} ${D.rn} ${D.cn}${D.sub?' ('+D.sub+')':''}`;
-  $('aStats').innerHTML=[['Hit points',`${p.hp} / ${D.hpMax}`],['Temporary HP',p.temp],['Armor Class',D.ac],['Hit dice left',`${D.lvl-p.hdUsed} / ${D.lvl}`],['Speed',D.sp+' ft'],['Initiative',sg(D.init)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  $('aStats').innerHTML=[['Hit points',`${p.hp} / ${D.hpMax}`],['Temporary HP',p.temp],['Armor Class',D.ac],['Hit dice left',`${D.lvl-p.hdUsed} / ${D.lvl}`],['Speed',D.sp+' ft'],['Initiative',sg(D.init)],['Passive Perception',D.pas.Perception],['Passive Investigation',D.pas.Investigation],['Passive Insight',D.pas.Insight]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
   // death saves
   $('aDeath').hidden=p.hp>0;
   $('aDsTxt').textContent=`Successes ${p.ds[0]} of 3, failures ${p.ds[1]} of 3.`+(p.ds[1]>=3?' You have died.':p.ds[0]>=3?' You are stable at 0 hit points.':'');
@@ -893,6 +1263,8 @@ function renderAdv(){
     slotOpts();
     $('aSlots').textContent=D.pact?`Pact slots: ${D.pact.n-p.pact} of ${D.pact.n} left, ${ORD[D.pact.l-1]} level. They come back on a short rest.`+(D.arcSp.length?` Mystic Arcanum used: ${p.arcUsed.length?p.arcUsed.join(', '):'none'}.`:''):D.slots.length?'Spell slots left: '+D.slots.map((n,i)=>`${ORD[i]} level ${n-p.slots[i]} of ${n}`).join(', ')+'.':'No spell slots yet.';
     $('aArc').hidden=D.cn!=='Wizard';$('aArc').textContent=`Arcane Recovery (${p.recov?'used today':'ready'})`;
+    spInfoUpd();
+    $('aConc').hidden=!p.conc;$('aConcTxt').textContent=p.conc?`Concentrating on ${p.conc}.`+(p.concDC?` A Constitution saving throw is due, DC ${p.concDC}.`:''):'';
     $('aSpNote').textContent=`Spell save DC ${D.saveDC}, spell attack ${sg(D.saveDC-8)}.`+(D.bookNoPrep?' No spells are ticked Prepared in your spellbook, so the whole book is listed; tick Prepared on the Build screen.':'');
   }
   // class resources
@@ -911,11 +1283,79 @@ function renderAdv(){
   $('aLog').replaceChildren(...p.log.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
   const u=undo[undo.length-1];$('aUndo').disabled=!u;$('aUndo').textContent=u?'Undo: '+u.msg.slice(0,60)+(u.msg.length>60?'…':''):'Nothing to undo';
 }
-$('aSpell').onchange=slotOpts;
+// ---------- spell guide: what a spell does and what to roll ----------
+let lastCast=null;
+const unab=s=>s.replace(/(\d+) (min|hr)\b/g,(m,n,u)=>`${n} ${u==='min'?'minute':'hour'}${n>1?'s':''}`).replace(/-ft\b/g,'-foot').replace(/ ft\b/g,' feet');
+const spCM=()=>D.cast?D.md[D.cast]:0;
+const spSave=s=>s.ro.find(t=>/^(str|dex|con|int|wis|cha)/.test(t));
+// Work out the dice for a spell cast at slot level L (0 for a cantrip): cantrips grow at levels 5, 11 and 17, slots add the "higher levels" dice.
+function spParts(name,L){
+  const s=SI[name];if(!s||!s.di)return null;let kind='dmg',d=s.di;
+  const k0=d.match(/^(heal|temp|pool) /);if(k0){kind=k0[1];d=d.slice(k0[0].length)}
+  const base=SP[name]?SP[name].l:0,up=Math.max(0,L-base),tier=D.lvl>=17?4:D.lvl>=11?3:D.lvl>=5?2:1;
+  const parts=d.split(' + ').map((p,i)=>{
+    const m=p.match(/^(?:(\d+)x)?(\d+)(?:d(\d+))?(\+m|[+-]\d+)?\s*(.*)$/);
+    const q={k:m[1]?+m[1]:1,multi:!!m[1],n:+m[2],s:m[3]?+m[3]:0,b:m[4]==='+m'?spCM():m[4]?+m[4]:0,type:m[5]};
+    if(!q.s){q.b+=q.n;q.n=0}
+    if(base===0&&q.s){if(q.multi)q.k*=tier;else q.n*=tier}
+    if(i===0&&s.up&&up){const u=s.up.match(/^\+(\d+)(x|d\d+)?(\/2)?$/),a=+u[1]*(u[3]?Math.floor(up/2):up);if(u[2]==='x')q.k+=a;else if(u[2])q.n+=a;else q.b+=a}
+    return q});
+  return {kind,parts};
+}
+const dOne=q=>(q.s?`${q.n}d${q.s}`:'')+(q.b?(q.s?' '+say(q.b):String(q.b)):'');
+const dTxt=q=>(q.k>1?`${q.k} separate rolls of ${dOne(q)}`:dOne(q))+(q.type?' '+q.type:'');
+function spGuide(name,L,full){
+  const s=SI[name];if(!s)return '';const base=SP[name]?SP[name].l:0,sv=spSave(s),has=t=>s.ro.includes(t),atk=has('atk')||has('matk'),out=[];
+  if(full){const conc=s.d.startsWith('C ');
+    out.push(`${name}: ${base?ORD[base-1]+' level':'cantrip'}${s.t.endsWith(' r')?', can be cast as a ritual':''}. Casting time: ${({A:'1 action',B:'1 bonus action',R:'1 reaction'})[s.t.replace(/ r$/,'')]||unab(s.t.replace(/ r$/,''))}. Range: ${unab(s.r)}. Duration: ${conc?'concentration, up to '+unab(s.d.slice(2)):s.d==='Inst'?'instantaneous':unab(s.d)}.`)}
+  if(atk)out.push(`Roll a ${has('matk')?'melee':'ranged'} spell attack${D.cast?': '+sg(D.saveDC-8):''}.`);
+  if(sv)out.push(`Saving throw: ${ABN[sv.slice(0,3)]}${D.cast?`, against your spell save DC ${D.saveDC}`:''}.`);
+  const P2=spParts(name,L);
+  if(P2){const lab={heal:'Healing',temp:'Temporary hit points',pool:'Hit point pool to roll'}[P2.kind]||(has('hit')?'Extra damage when your weapon hits':atk?'Damage on a hit':sv&&sv.endsWith('h')?'Damage, half on a successful save':sv&&!sv.endsWith('!')?'Damage on a failed save':'Damage');
+    out.push(`${lab}: ${P2.parts.map(dTxt).join(' plus ')}${base&&L>base&&s.up?`, cast at ${ORD[L-1]} level`:''}.`)}
+  if(!atk&&!sv&&!P2&&!full)out.push('Nothing to roll.');
+  out.push(s.tx);
+  return out.join(' ');
+}
+function spSel(){const v=$('aSpell').value;return v&&v[0]!=='o'?v.slice(2):''}
+function spLevel(name){
+  if(lastCast&&lastCast.n===name)return lastCast.L;const base=SP[name]?SP[name].l:0;if(!base)return 0;
+  const v=$('aSpell').value;if(v[0]==='a')return base;const sl=$('aSlot').value;if(sl==='pact')return D.pact.l;return +sl||base;
+}
+function spInfoUpd(){
+  const name=spSel(),s=SI[name];
+  $('aSpInfo').textContent=!$('aSpell').value?'Choose a spell to hear what it does and what to roll.':s?spGuide(name,spLevel(name),true):'No details for this one; check your book.';
+  const atk=s&&(s.ro.includes('atk')||s.ro.includes('matk')),P2=s&&spParts(name,0);
+  $('aSpAtk').hidden=!atk;$('aSpDmg').hidden=!P2;
+  if(P2)$('aSpDmg').textContent={heal:'Roll healing',temp:'Roll temporary hit points',pool:'Roll the hit point pool'}[P2.kind]||'Roll damage';
+}
+$('aSpell').onchange=()=>{slotOpts();spInfoUpd()};
+$('aSlot').onchange=()=>{lastCast=null;spInfoUpd()};
+$('aSpAtk').onclick=()=>act(p=>{const name=spSel();if(!name)return no('Choose a spell first.');const [r,how]=d20($('aSpMode').value),mod=D.saveDC-8;
+  if(r===20)$('aSpCrit').checked=true;
+  return `${name} spell attack: ${how}, ${say(mod)}, total ${r+mod}.`+(r===20?' Natural 20! Spell critical hit is now ticked for the damage roll.':r===1?' Natural 1: a miss.':'')});
+$('aSpDmg').onclick=()=>act(p=>{const name=spSel(),s=SI[name];if(!s)return no('Choose a spell first.');const L=spLevel(name),P2=spParts(name,L);if(!P2)return no(`${name} has nothing to roll.`);
+  const canCrit=s.ro.some(t=>t==='atk'||t==='matk'||t==='hit'),crit=canCrit&&$('aSpCrit').checked;$('aSpCrit').checked=false;
+  let total=0;const bits=P2.parts.map(q=>{const n=q.n*(crit?2:1),each=[];
+    for(let i=0;i<q.k;i++){const r=Array.from({length:n},()=>roll(q.s));each.push({r,t:r.reduce((a,b)=>a+b,0)+q.b})}
+    const sum=each.reduce((a,e)=>a+e.t,0);total+=sum;const ty=q.type?' '+q.type:'';
+    if(q.k>1)return `${q.k} separate rolls of ${dOne({...q,n})}: ${each.map(e=>e.t).join(', ')}, together ${sum}${ty}`;
+    const e=each[0];return q.s?`${n}d${q.s}: rolled ${e.r.join(', ')}${q.b?', '+say(q.b):''}, total ${sum}${ty}`:`${sum}${ty}`});
+  const sv=spSave(s),lab={heal:'healing',temp:'temporary hit points',pool:'hit point pool'}[P2.kind]||'damage';
+  let m=`${name} ${lab}${L?` at ${ORD[L-1]} level`:''}${crit?', critical hit':''}: ${bits.join('. ')}.`+(P2.parts.length>1?` Grand total ${total}.`:'');
+  if(P2.kind==='dmg'&&sv&&sv.endsWith('h'))m+=` Half on a successful save: ${Math.floor(total/2)}.`;
+  if(P2.kind==='heal'||P2.kind==='temp'){$('aAmt').value=total;m+=` ${total} is in the Amount box: press ${P2.kind==='heal'?'Heal':'Set temporary hit points'} to give it to yourself.`}
+  return m});
+$('aConcRoll').onclick=()=>act(p=>{if(!p.conc)return no('You are not concentrating on a spell.');const sv=D.saves.find(x=>x[0]==='Constitution')[1],[r,how]=d20($('aSpMode').value),t=r+sv,dc=p.concDC;
+  const head=`Concentration save for ${p.conc}${dc?`, DC ${dc}`:''}: ${how}, ${say(sv)}, total ${t}.`;if(!dc)return head;p.concDC=0;
+  if(t>=dc)return head+` You keep concentrating on ${p.conc}.`;const was=p.conc;p.conc='';return head+` Failed: ${was} ends.`});
+$('aConcEnd').onclick=()=>act(p=>{if(!p.conc)return no('You are not concentrating on a spell.');const was=p.conc;p.conc='';p.concDC=0;return `You stop concentrating. ${was} ends.`});
 $('aDmg').onclick=()=>act(p=>{const n=amt();if(n<=0)return no('Type an amount first.');const was=p.hp,soak=Math.min(p.temp,n),rest=n-soak;p.temp-=soak;
   if(was===0){if(!rest)return `Temporary hit points absorbed ${soak} damage.`;p.ds[1]=Math.min(3,p.ds[1]+1);return `Took ${n} damage while at 0 hit points: one death save failure (${p.ds[1]} of 3).`+(p.ds[1]>=3?' You have died.':'')}
   p.hp=Math.max(0,was-rest);let m=`Took ${n} damage`+(soak?`, ${soak} soaked by temporary hit points`:'')+`. Hit points ${p.hp} of ${D.hpMax}.`;
   if(p.hp===0){if(rest-was>=D.hpMax){p.ds=[0,3];m+=' The damage left over equals your maximum: that is instant death.'}else{p.ds=[0,0];m+=' You drop to 0 and fall unconscious. Roll death saves on your turns.'}}
+  if(p.conc){if(p.hp===0){m+=` Your concentration on ${p.conc} ends.`;p.conc='';p.concDC=0}
+    else{p.concDC=Math.max(10,Math.floor(n/2));m+=` You are concentrating on ${p.conc}: make a Constitution saving throw, DC ${p.concDC}. Use Roll concentration save in the spell section.`}}
   return m});
 $('aHeal').onclick=()=>act(p=>{const n=amt();if(n<=0)return no('Type an amount first.');if(p.hp>=D.hpMax)return no('You are already at full hit points.');const was=p.hp;p.hp=Math.min(D.hpMax,p.hp+n);if(was===0)p.ds=[0,0];return `Healed ${p.hp-was}. Hit points ${p.hp} of ${D.hpMax}.`+(was===0?' You are conscious again.':'')});
 $('aTemp').onclick=()=>act(p=>{const n=amt();if(n<0)return no('Type an amount first.');p.temp=n;return `Temporary hit points set to ${n}. They don't stack; a new batch replaces the old.`});
@@ -925,18 +1365,21 @@ $('aDsRoll').onclick=()=>act(p=>{if(p.hp>0)return no("You aren't at 0 hit points
   return `Death save: rolled ${r}, ${r===1?'two failures':r>=10?'a success':'a failure'}. Successes ${p.ds[0]} of 3, failures ${p.ds[1]} of 3.`+(p.ds[1]>=3?' You have died.':p.ds[0]>=3?' You are stable.':'')});
 $('aDsS').onclick=()=>act(p=>{if(p.hp>0)return no("You aren't at 0 hit points.");p.ds[0]=Math.min(3,p.ds[0]+1);return `Death save success marked: ${p.ds[0]} of 3.`+(p.ds[0]>=3?' You are stable.':'')});
 $('aDsF').onclick=()=>act(p=>{if(p.hp>0)return no("You aren't at 0 hit points.");p.ds[1]=Math.min(3,p.ds[1]+1);return `Death save failure marked: ${p.ds[1]} of 3.`+(p.ds[1]>=3?' You have died.':'')});
-$('aCast').onclick=()=>act(p=>{const v=$('aSpell').value;if(!v)return no('Choose a spell first.');const k=v[0],name=v.slice(2);
-  if(k==='c')return `Cast ${name}, a cantrip. No slot used.`;
-  if(k==='a'){if(p.arcUsed.includes(name))return no(`${name} is spent until your next long rest.`);p.arcUsed.push(name);return `Cast ${name} with Mystic Arcanum. It comes back after a long rest.`}
-  const sl=$('aSlot').value;if(!sl)return no('No spell slot is free at that level or higher. A rest brings them back.');const label=name||'a spell';
-  if(sl==='pact'){p.pact++;return `Cast ${label} with a ${ORD[D.pact.l-1]}-level pact slot. Pact slots left: ${D.pact.n-p.pact} of ${D.pact.n}.`}
-  const L=+sl;p.slots[L-1]++;return `Cast ${label} with a ${ORD[L-1]}-level slot${SP[name]&&SP[name].l<L?' (cast at a higher level)':''}. ${ORD[L-1]}-level slots left: ${D.slots[L-1]-p.slots[L-1]} of ${D.slots[L-1]}.`});
+$('aCast').onclick=()=>act(p=>{const v=$('aSpell').value;if(!v)return no('Choose a spell first.');const k=v[0],name=v.slice(2);let m,L=0;
+  if(k==='c')m=`Cast ${name}, a cantrip. No slot used.`;
+  else if(k==='a'){if(p.arcUsed.includes(name))return no(`${name} is spent until your next long rest.`);p.arcUsed.push(name);L=SP[name].l;m=`Cast ${name} with Mystic Arcanum. It comes back after a long rest.`}
+  else{const sl=$('aSlot').value;if(!sl)return no('No spell slot is free at that level or higher. A rest brings them back.');const label=name||'a spell';
+    if(sl==='pact'){p.pact++;L=D.pact.l;m=`Cast ${label} with a ${ORD[L-1]}-level pact slot. Pact slots left: ${D.pact.n-p.pact} of ${D.pact.n}.`}
+    else{L=+sl;p.slots[L-1]++;m=`Cast ${label} with a ${ORD[L-1]}-level slot${SP[name]&&SP[name].l<L?' (cast at a higher level)':''}. ${ORD[L-1]}-level slots left: ${D.slots[L-1]-p.slots[L-1]} of ${D.slots[L-1]}.`}}
+  const s=SI[name];if(!s)return m;lastCast={n:name,L};
+  if(s.d.startsWith('C ')){if(p.conc&&p.conc!==name)m+=` Your concentration on ${p.conc} ends.`;p.conc=name;p.concDC=0;m+=` You are concentrating on ${name}.`}
+  return m+' '+spGuide(name,L,false)});
 $('aArc').onclick=()=>act(p=>{if(p.recov)return no('Arcane Recovery is used. It comes back after a long rest.');let b=Math.ceil(D.lvl/2);const got=[];for(let L=Math.min(5,D.slots.length);L>=1;L--){while(p.slots[L-1]>0&&L<=b){p.slots[L-1]--;b-=L;got.push(ORD[L-1])}}if(!got.length)return no('You have no used slots of 5th level or lower to recover.');p.recov=true;return `Arcane Recovery: regained ${got.length>1?'slots of level':'a slot of level'} ${got.join(', ')}. Once a day, after a short rest.`});
 $('aRes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=resFor().find(x=>x.k===(b.dataset.ru||b.dataset.rg));if(!r)return;
   act(p=>{const used=p.res[r.k]||0;
     if(b.dataset.ru){const n=+b.dataset.n,left=r.max-used;if(left<=0)return no(`No ${r.name} left. It comes back on a ${r.rest} rest.`);const take=Math.min(n,left);p.res[r.k]=used+take;return `Used ${take>1?take+' ':''}${r.name}. ${r.max-p.res[r.k]} of ${r.max} left.`}
     if(!used)return no(`${r.name} is already full.`);p.res[r.k]=used-1;return `Regained one ${r.name}. ${r.max-p.res[r.k]} of ${r.max} left.`})};
-function d20(){const m=$('aMode').value,a=roll(20),b=roll(20);if(m==='n')return[a,`rolled ${a}`];const r=m==='a'?Math.max(a,b):Math.min(a,b);return[r,`rolled ${a} and ${b} with ${m==='a'?'advantage':'disadvantage'}, keeping ${r}`]}
+function d20(m=$('aMode').value){const a=roll(20),b=roll(20);if(m==='n')return[a,`rolled ${a}`];const r=m==='a'?Math.max(a,b):Math.min(a,b);return[r,`rolled ${a} and ${b} with ${m==='a'?'advantage':'disadvantage'}, keeping ${r}`]}
 $('aRollBtn').onclick=()=>act(p=>{const v=$('aRoll').value;let name='d20',mod=0;
   if(v==='i'){name='Initiative';mod=D.init}else if(v.startsWith('ab:')){name=ABN[v.slice(3)]+' check';mod=D.md[v.slice(3)]}else if(v.startsWith('sv:')){const x=D.saves[+v.slice(3)];name=x[0]+' saving throw';mod=x[1]}else if(v.startsWith('sk:')){const x=D.sk[+v.slice(3)];name=x[0];mod=x[1]}else if(v.startsWith('at:')){const a=D.atk[+v.slice(3)];name=a.n+' attack';mod=a.hit}else if(v==='spa'){name='Spell attack';mod=D.saveDC-8}
   const [r,how]=d20();return `${name}: ${how}, ${say(mod)}, total ${r+mod}.`+(r===20?' Natural 20!':r===1?' Natural 1.':'')});
@@ -948,7 +1391,7 @@ $('aShort').onclick=()=>act(p=>{const got=[];for(const r of resFor())if(r.rest==
   return 'Short rest. '+(got.length?`Recovered: ${got.join(', ')}. `:'')+`${D.lvl-p.hdUsed} hit ${D.lvl-p.hdUsed===1?'die':'dice'} left; press Spend a hit die to heal.`+(D.cn==='Wizard'&&!p.recov?' Arcane Recovery is ready.':'')});
 $('aHd').onclick=()=>act(p=>{if(p.hdUsed>=D.lvl)return no('No hit dice left. A long rest gives some back.');if(p.hp>=D.hpMax)return no('You are already at full hit points.');const r=roll(D.hd),g=Math.max(0,r+D.md.con),was=p.hp;p.hdUsed++;p.hp=Math.min(D.hpMax,p.hp+g);if(was===0&&p.hp>0)p.ds=[0,0];
   return `Hit die: rolled ${r} on a d${D.hd}, ${say(D.md.con)}, healed ${p.hp-was}. Hit points ${p.hp} of ${D.hpMax}. ${D.lvl-p.hdUsed} hit ${D.lvl-p.hdUsed===1?'die':'dice'} left.`});
-$('aLong').onclick=()=>act(p=>{if(p.ds[1]>=3)return no('Your character has died; a rest will not help. Undo, or talk to your DM.');const back=Math.min(p.hdUsed,Math.max(1,Math.floor(D.lvl/2)));p.hdUsed-=back;p.hp=D.hpMax;p.temp=0;p.slots=[0,0,0,0,0,0,0,0,0];p.pact=0;p.arcUsed=[];p.res={};p.ds=[0,0];p.recov=false;
+$('aLong').onclick=()=>act(p=>{if(p.ds[1]>=3)return no('Your character has died; a rest will not help. Undo, or talk to your DM.');const back=Math.min(p.hdUsed,Math.max(1,Math.floor(D.lvl/2)));p.hdUsed-=back;p.hp=D.hpMax;p.temp=0;p.slots=[0,0,0,0,0,0,0,0,0];p.pact=0;p.arcUsed=[];p.res={};p.ds=[0,0];p.recov=false;p.conc='';p.concDC=0;
   return `Long rest. Hit points full at ${D.hpMax}, every spell slot and feature restored`+(back?`, ${back} hit ${back>1?'dice':'die'} back`:'')+'.'+(['Wizard','Cleric','Druid','Paladin'].includes(D.cn)?' You can change your prepared spells on the Build screen.':'')});
 $('aUndo').onclick=()=>{const u=undo.pop();if(!u)return tell('Nothing to undo.');cur().play=JSON.parse(u.snap);persist();renderAdv();tell('Undid: '+u.msg)};
 
